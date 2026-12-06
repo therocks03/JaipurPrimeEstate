@@ -14,7 +14,6 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text); min-height: 100vh; }
 
-  /* Header */
   header {
     background: var(--deep); color: var(--white); padding: 16px 28px;
     display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
@@ -22,7 +21,6 @@
   header h1 { font-family: 'Cormorant Garamond', serif; font-size: 24px; color: var(--gold); }
   .header-actions { display: flex; gap: 10px; align-items: center; }
 
-  /* Buttons */
   .btn {
     padding: 10px 18px; border: none; border-radius: 3px; cursor: pointer;
     font-family: inherit; font-size: 13px; font-weight: 600; transition: 0.2s;
@@ -34,13 +32,11 @@
   .btn-danger { background: var(--danger); color: var(--white); }
   .btn-sm { padding: 6px 12px; font-size: 12px; }
 
-  /* Login Card */
   .login-wrap { max-width: 460px; margin: 60px auto; padding: 0 16px; }
   .card { background: var(--white); padding: 28px; border-radius: 4px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid #e8dfc8; }
   .card h2 { font-family: 'Cormorant Garamond', serif; font-size: 28px; color: var(--deep); margin-bottom: 8px; }
   .hint { font-size: 12.5px; color: var(--muted); margin-bottom: 20px; line-height: 1.5; }
 
-  /* Forms */
   .field { margin-bottom: 14px; }
   .field label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
   .field input, .field select, .field textarea {
@@ -51,8 +47,7 @@
   .field textarea { min-height: 95px; resize: vertical; }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 
-  /* Dashboard Layout */
-  .container { max-width: 1150px; margin: 28px auto; padding: 0 16px 60px; }
+  .container { max-width: 1180px; margin: 28px auto; padding: 0 16px 60px; }
   .tabs { display: flex; gap: 8px; margin-bottom: 24px; border-bottom: 2px solid #e8dfc8; }
   .tab {
     padding: 12px 24px; background: none; border: none; cursor: pointer;
@@ -61,9 +56,8 @@
   }
   .tab.active { color: var(--deep); border-bottom-color: var(--gold); }
 
-  .layout { display: grid; grid-template-columns: 420px 1fr; gap: 24px; align-items: start; }
+  .layout { display: grid; grid-template-columns: 460px 1fr; gap: 24px; align-items: start; }
 
-  /* List Items */
   .item-list { display: flex; flex-direction: column; gap: 12px; }
   .item-card {
     background: var(--white); border: 1px solid #e8dfc8; border-radius: 4px;
@@ -76,11 +70,19 @@
   .badge { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 2px; background: var(--sand); color: var(--gold-dark); font-weight: 700; margin-right: 6px; }
   .item-actions { display: flex; gap: 6px; flex-shrink: 0; }
 
-  /* Image Preview */
   .img-upload-row { display: flex; gap: 8px; align-items: center; }
   .img-preview { width: 100%; height: 140px; object-fit: cover; border-radius: 3px; margin-top: 8px; display: none; border: 1px solid #ddd4bc; }
 
-  /* Toast */
+  /* Multi-photo gallery */
+  .gallery-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .gallery-thumb { position: relative; border-radius: 3px; overflow: hidden; border: 1px solid #ddd4bc; height: 68px; }
+  .gallery-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gallery-thumb button {
+    position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%;
+    border: none; background: rgba(0,0,0,0.72); color: #fff; font-size: 12px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; line-height: 1;
+  }
+
   #toast {
     position: fixed; bottom: 24px; right: 24px; background: var(--deep); color: var(--white);
     padding: 14px 20px; border-radius: 4px; font-size: 13px; box-shadow: 0 6px 24px rgba(0,0,0,0.2);
@@ -91,7 +93,7 @@
 
   .hidden { display: none !important; }
 
-  @media (max-width: 860px) {
+  @media (max-width: 900px) {
     .layout { grid-template-columns: 1fr; }
     .grid-2 { grid-template-columns: 1fr; }
   }
@@ -191,17 +193,54 @@
             <input type="text" id="pTag" placeholder="e.g. JDA Approved">
           </div>
         </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>RERA Number</label>
+            <input type="text" id="pRera" placeholder="e.g. RAJ/P/2025/1234">
+          </div>
+          <div class="field">
+            <label>Road Width</label>
+            <input type="text" id="pRoadWidth" placeholder="e.g. 40 ft & 60 ft">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Possession</label>
+            <input type="text" id="pPossession" placeholder="e.g. Immediate / Ready">
+          </div>
+          <div class="field">
+            <label>Google Map Link</label>
+            <input type="url" id="pMapUrl" placeholder="https://maps.google.com/...">
+          </div>
+        </div>
+
+        <!-- Main Cover Photo -->
         <div class="field">
-          <label>Property Photo (Upload or Paste URL)</label>
+          <label>Main Cover Photo (Upload or Paste URL)</label>
           <div class="img-upload-row">
             <input type="text" id="pImageUrl" placeholder="images/plot1.jpg or https://...">
             <label class="btn btn-outline btn-sm" style="margin:0; white-space:nowrap;">
               📷 Upload
-              <input type="file" accept="image/*" hidden onchange="uploadImage(this, 'pImageUrl', 'pImgPreview')">
+              <input type="file" accept="image/*" hidden onchange="uploadSingleImage(this, 'pImageUrl', 'pImgPreview')">
             </label>
           </div>
           <img id="pImgPreview" class="img-preview">
         </div>
+
+        <!-- Multi-Photo Gallery -->
+        <div class="field">
+          <label>Gallery Photos (Multiple)</label>
+          <div class="img-upload-row">
+            <input type="text" id="pGalleryInput" placeholder="Paste image URL & click Add">
+            <button type="button" class="btn btn-outline btn-sm" onclick="addGalleryUrl()">+ Add</button>
+            <label class="btn btn-outline btn-sm" style="margin:0; white-space:nowrap;">
+              🖼️ Upload Multi
+              <input type="file" accept="image/*" multiple hidden onchange="uploadGalleryImages(this)">
+            </label>
+          </div>
+          <div class="gallery-grid" id="pGalleryGrid"></div>
+        </div>
+
         <div class="field">
           <label>Amenities (comma separated)</label>
           <input type="text" id="pAmenities" placeholder="Gated Entry, 40ft Road, Park, Water Supply">
@@ -251,6 +290,16 @@
             </select>
           </div>
         </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Author</label>
+            <input type="text" id="bAuthor" value="Mr. Kedar Kholiya">
+          </div>
+          <div class="field">
+            <label>Read Time</label>
+            <input type="text" id="bReadTime" placeholder="e.g. 3 min read">
+          </div>
+        </div>
         <div class="field">
           <label>Date</label>
           <input type="text" id="bDate" placeholder="e.g. Dec 6, 2026">
@@ -261,7 +310,7 @@
             <input type="text" id="bImg" placeholder="images/news1.jpg or https://...">
             <label class="btn btn-outline btn-sm" style="margin:0; white-space:nowrap;">
               📷 Upload
-              <input type="file" accept="image/*" hidden onchange="uploadImage(this, 'bImg', 'bImgPreview')">
+              <input type="file" accept="image/*" hidden onchange="uploadSingleImage(this, 'bImg', 'bImgPreview')">
             </label>
           </div>
           <img id="bImgPreview" class="img-preview">
@@ -293,8 +342,8 @@
 let CONFIG = JSON.parse(localStorage.getItem('jpe_admin_cfg') || 'null');
 let properties = [], propSha = null;
 let blogs = [], blogSha = null;
+let currentGallery = [];
 
-// UTF-8 safe Base64 helpers (handles ₹ and emojis)
 function utf8ToBase64(str) {
   const bytes = new TextEncoder().encode(str);
   let bin = '';
@@ -316,10 +365,9 @@ function toast(msg, type = 'success') {
   t._timer = setTimeout(() => t.style.display = 'none', 4000);
 }
 
-// GitHub API helpers
 async function ghFetch(path, options = {}) {
   const url = `https://api.github.com/repos/${CONFIG.owner}/${CONFIG.repo}/contents/${path}`;
-  const res = await fetch(url, {
+  return fetch(url, {
     ...options,
     headers: {
       'Authorization': `Bearer ${CONFIG.token}`,
@@ -328,7 +376,6 @@ async function ghFetch(path, options = {}) {
       ...(options.headers || {})
     }
   });
-  return res;
 }
 
 async function loadJsonFile(filename) {
@@ -355,37 +402,83 @@ async function saveJsonFile(filename, data, sha, commitMsg) {
   return out.content.sha;
 }
 
-// Direct Image Upload to /images folder in GitHub repo
-async function uploadImage(fileInput, targetInputId, previewId) {
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve({ dataUrl: reader.result, base64: reader.result.split(',')[1] });
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function uploadFileToGitHub(file) {
+  const { dataUrl, base64 } = await fileToBase64(file);
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-').toLowerCase();
+  const filePath = `images/${Date.now()}-${safeName}`;
+  const res = await ghFetch(filePath, {
+    method: 'PUT',
+    body: JSON.stringify({ message: `Upload image ${safeName}`, content: base64, branch: CONFIG.branch })
+  });
+  if (!res.ok) throw new Error(`Failed to upload ${file.name}`);
+  return { filePath, dataUrl };
+}
+
+async function uploadSingleImage(fileInput, targetInputId, previewId) {
   const file = fileInput.files[0];
   if (!file) return;
-  toast('Uploading photo to GitHub...', 'success');
+  toast('Uploading photo to GitHub...');
+  try {
+    const { filePath, dataUrl } = await uploadFileToGitHub(file);
+    document.getElementById(targetInputId).value = filePath;
+    const prev = document.getElementById(previewId);
+    prev.src = dataUrl;
+    prev.style.display = 'block';
+    toast('Photo uploaded! Click Publish to save.');
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+  fileInput.value = '';
+}
 
-  const reader = new FileReader();
-  reader.onload = async () => {
-    try {
-      const base64Data = reader.result.split(',')[1];
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-').toLowerCase();
-      const filePath = `images/${Date.now()}-${safeName}`;
-      const res = await ghFetch(filePath, {
-        method: 'PUT',
-        body: JSON.stringify({
-          message: `Upload image ${safeName}`,
-          content: base64Data,
-          branch: CONFIG.branch
-        })
-      });
-      if (!res.ok) throw new Error('Image upload failed');
-      document.getElementById(targetInputId).value = filePath;
-      const prev = document.getElementById(previewId);
-      prev.src = reader.result;
-      prev.style.display = 'block';
-      toast('Photo uploaded! Click Publish to save.');
-    } catch (e) {
-      toast(e.message, 'error');
+async function uploadGalleryImages(fileInput) {
+  const files = Array.from(fileInput.files);
+  if (!files.length) return;
+  toast(`Uploading ${files.length} photo(s)...`);
+  try {
+    for (const file of files) {
+      const { filePath } = await uploadFileToGitHub(file);
+      currentGallery.push(filePath);
     }
-  };
-  reader.readAsDataURL(file);
+    renderGalleryThumbs();
+    toast(`${files.length} gallery photo(s) uploaded!`);
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+  fileInput.value = '';
+}
+
+function addGalleryUrl() {
+  const input = document.getElementById('pGalleryInput');
+  const url = input.value.trim();
+  if (!url) return;
+  currentGallery.push(url);
+  input.value = '';
+  renderGalleryThumbs();
+}
+
+function removeGalleryItem(idx) {
+  currentGallery.splice(idx, 1);
+  renderGalleryThumbs();
+}
+
+function renderGalleryThumbs() {
+  const grid = document.getElementById('pGalleryGrid');
+  grid.innerHTML = currentGallery.map((url, i) => `
+    <div class="gallery-thumb">
+      <img src="${url}" onerror="this.src='https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=200'">
+      <button type="button" onclick="removeGalleryItem(${i})" title="Remove">×</button>
+    </div>
+  `).join('');
 }
 
 // Auth
@@ -479,7 +572,12 @@ async function saveProperty(e) {
     plotSize: document.getElementById('pPlotSize').value.trim(),
     location: document.getElementById('pLocation').value.trim(),
     tag: document.getElementById('pTag').value.trim() || document.getElementById('pType').value,
+    reraNumber: document.getElementById('pRera').value.trim(),
+    roadWidth: document.getElementById('pRoadWidth').value.trim(),
+    possession: document.getElementById('pPossession').value.trim(),
+    mapUrl: document.getElementById('pMapUrl').value.trim(),
     imageUrl: document.getElementById('pImageUrl').value.trim(),
+    images: [...currentGallery],
     amenities: amenitiesStr ? amenitiesStr.split(',').map(s => s.trim()).filter(Boolean) : [],
     description: document.getElementById('pDesc').value.trim()
   };
@@ -514,9 +612,15 @@ function editProperty(id) {
   document.getElementById('pPlotSize').value = p.plotSize || '';
   document.getElementById('pLocation').value = p.location || '';
   document.getElementById('pTag').value = p.tag || '';
+  document.getElementById('pRera').value = p.reraNumber || '';
+  document.getElementById('pRoadWidth').value = p.roadWidth || '';
+  document.getElementById('pPossession').value = p.possession || '';
+  document.getElementById('pMapUrl').value = p.mapUrl || '';
   document.getElementById('pImageUrl').value = p.imageUrl || p.img || '';
   document.getElementById('pAmenities').value = Array.isArray(p.amenities) ? p.amenities.join(', ') : '';
   document.getElementById('pDesc').value = p.description || '';
+  currentGallery = Array.isArray(p.images) ? [...p.images] : (Array.isArray(p.gallery) ? [...p.gallery] : []);
+  renderGalleryThumbs();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -537,6 +641,8 @@ function resetPropForm() {
   document.getElementById('pId').value = '';
   document.getElementById('propFormTitle').textContent = 'Add New Property';
   document.getElementById('pImgPreview').style.display = 'none';
+  currentGallery = [];
+  renderGalleryThumbs();
 }
 
 // ===== BLOGS / NEWS CRUD =====
@@ -577,6 +683,8 @@ async function saveBlog(e) {
     title: document.getElementById('bTitle').value.trim(),
     category: document.getElementById('bCategory').value,
     status: document.getElementById('bStatus').value,
+    author: document.getElementById('bAuthor').value.trim() || 'Mr. Kedar Kholiya',
+    readTime: document.getElementById('bReadTime').value.trim(),
     date: document.getElementById('bDate').value.trim(),
     img: document.getElementById('bImg').value.trim(),
     excerpt: document.getElementById('bExcerpt').value.trim(),
@@ -609,6 +717,8 @@ function editBlog(id) {
   document.getElementById('bTitle').value = b.title || '';
   document.getElementById('bCategory').value = b.category || 'Market News';
   document.getElementById('bStatus').value = b.status || 'published';
+  document.getElementById('bAuthor').value = b.author || 'Mr. Kedar Kholiya';
+  document.getElementById('bReadTime').value = b.readTime || '';
   document.getElementById('bDate').value = b.date || '';
   document.getElementById('bImg').value = b.img || '';
   document.getElementById('bExcerpt').value = b.excerpt || '';
@@ -632,11 +742,11 @@ function resetBlogForm() {
   document.getElementById('blogForm').reset();
   document.getElementById('bId').value = '';
   document.getElementById('blogFormTitle').textContent = 'Post News / Blog';
+  document.getElementById('bAuthor').value = 'Mr. Kedar Kholiya';
   document.getElementById('bDate').value = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   document.getElementById('bImgPreview').style.display = 'none';
 }
 
-// Auto-login if saved
 if (CONFIG) {
   initDashboard().catch(() => {
     localStorage.removeItem('jpe_admin_cfg');
