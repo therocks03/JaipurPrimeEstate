@@ -61,7 +61,6 @@
   }
   .tab.active { color: var(--deep); border-bottom-color: var(--gold); }
 
-  /* Quick Share Banner after publishing */
   .share-banner {
     background: #eafaf1; border: 1px solid #a9dfbf; border-left: 4px solid var(--success);
     padding: 16px 20px; border-radius: 4px; margin-bottom: 22px;
@@ -143,16 +142,15 @@
       </div>
       <div class="field">
         <label>GitHub Personal Access Token</label>
-        <input type="password" id="ghToken" placeholder="github_pat_..." required>
+        <input type="password" id="ghToken" placeholder="ghp_... or github_pat_..." required>
       </div>
-      <button type="submit" class="btn btn-gold" style="width:100%;">Connect & Open Dashboard</button>
+      <button type="submit" class="btn btn-gold" style="width:100%;" id="loginBtn">Connect & Open Dashboard</button>
     </form>
   </div>
 </div>
 
 <!-- DASHBOARD -->
 <div class="container hidden" id="dashboardView">
-  <!-- Instant Share Banner (shows right after publishing) -->
   <div class="share-banner hidden" id="shareBanner">
     <div>
       <strong id="shareBannerTitle">Published! Ready to share?</strong>
@@ -398,10 +396,7 @@ function toast(msg, type = 'success') {
 function buildPropertyPost(p) {
   const url = `${SITE_URL}/property.html?pid=${p.id}`;
   const loc = (p.location || '').replace('📍', '').trim();
-  const lines = [
-    `🏡 *${p.name}*${p.tag ? ` (${p.tag})` : ''}`,
-    ''
-  ];
+  const lines = [`🏡 *${p.name}*${p.tag ? ` (${p.tag})` : ''}`, ''];
   if (loc) lines.push(`📍 *Location:* ${loc}`);
   if (p.price) lines.push(`💰 *Price:* ${p.price}`);
   if (p.plotSize) lines.push(`📐 *Plot Size:* ${p.plotSize}`);
@@ -496,7 +491,7 @@ async function ghFetch(path, options = {}) {
 async function loadJsonFile(filename) {
   const res = await ghFetch(`${filename}?ref=${CONFIG.branch}&t=${Date.now()}`);
   if (res.status === 404) return { data: [], sha: null };
-  if (!res.ok) throw new Error(`Could not load ${filename} (${res.status})`);
+  if (!res.ok) throw new Error(`Could not load ${filename} (HTTP ${res.status})`);
   const json = await res.json();
   return { data: JSON.parse(base64ToUtf8(json.content)), sha: json.sha };
 }
@@ -596,9 +591,13 @@ function renderGalleryThumbs() {
   `).join('');
 }
 
-// Auth
+// ===== AUTH =====
 async function handleLogin(e) {
   e.preventDefault();
+  const btn = document.getElementById('loginBtn');
+  btn.disabled = true;
+  btn.textContent = 'Connecting...';
+
   CONFIG = {
     owner: document.getElementById('ghOwner').value.trim(),
     repo: document.getElementById('ghRepo').value.trim(),
@@ -607,7 +606,6 @@ async function handleLogin(e) {
   };
 
   try {
-    // 1. Verify token
     const userRes = await fetch('https://api.github.com/user', {
       headers: { 'Authorization': `Bearer ${CONFIG.token}`, 'Accept': 'application/vnd.github+json' }
     });
@@ -615,7 +613,6 @@ async function handleLogin(e) {
       throw new Error(`Token rejected (HTTP ${userRes.status}). Make sure you copied the full token with no spaces.`);
     }
 
-    // 2. Verify repo exists & token has access
     const repoRes = await fetch(`https://api.github.com/repos/${CONFIG.owner}/${CONFIG.repo}`, {
       headers: { 'Authorization': `Bearer ${CONFIG.token}`, 'Accept': 'application/vnd.github+json' }
     });
@@ -625,7 +622,6 @@ async function handleLogin(e) {
     const repoData = await repoRes.json();
     if (!CONFIG.branch) CONFIG.branch = repoData.default_branch;
 
-    // 3. Load properties.json & blogs.json
     await initDashboard();
     localStorage.setItem('jpe_admin_cfg', JSON.stringify(CONFIG));
     toast('Connected to GitHub!');
@@ -633,6 +629,9 @@ async function handleLogin(e) {
     CONFIG = null;
     alert('Login Error:\n' + err.message);
     toast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Connect & Open Dashboard';
   }
 }
 
@@ -673,7 +672,7 @@ function renderProperties() {
     list.innerHTML = '<div class="card"><p class="hint" style="margin:0;">No properties yet. Add your first property on the left.</p></div>';
     return;
   }
-  const sorted = [...properties].sort((a, b) => (b.id || 0) - (a.id || 0));
+  const sorted = [...properties].sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
   list.innerHTML = sorted.map(p => `
     <div class="item-card">
       <img src="${p.imageUrl || p.img || ''}" onerror="this.src='https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=300'">
@@ -703,7 +702,7 @@ async function saveProperty(e) {
   const editId = document.getElementById('pId').value;
   const amenitiesStr = document.getElementById('pAmenities').value.trim();
   const item = {
-    id: editId ? Number(editId) : Date.now(),
+    id: editId ? (isNaN(Number(editId)) ? editId : Number(editId)) : Date.now(),
     name: document.getElementById('pName').value.trim(),
     type: document.getElementById('pType').value,
     status: document.getElementById('pStatus').value,
@@ -745,3 +744,158 @@ function editProperty(id) {
   if (!p) return;
   document.getElementById('propFormTitle').textContent = 'Edit Property';
   document.getElementById('pId').value = p.id;
+  document.getElementById('pName').value = p.name || '';
+  document.getElementById('pType').value = p.type || 'Residential Plot';
+  document.getElementById('pStatus').value = p.status || 'Available';
+  document.getElementById('pPrice').value = p.price || '';
+  document.getElementById('pPlotSize').value = p.plotSize || '';
+  document.getElementById('pLocation').value = p.location || '';
+  document.getElementById('pTag').value = p.tag || '';
+  document.getElementById('pRera').value = p.reraNumber || p.rera || '';
+  document.getElementById('pRoadWidth').value = p.roadWidth || '';
+  document.getElementById('pPossession').value = p.possession || '';
+  document.getElementById('pMapUrl').value = p.mapUrl || '';
+  document.getElementById('pImageUrl').value = p.imageUrl || p.img || '';
+  document.getElementById('pAmenities').value = Array.isArray(p.amenities) ? p.amenities.join(', ') : '';
+  document.getElementById('pDesc').value = p.description || '';
+  currentGallery = Array.isArray(p.images) ? [...p.images] : (Array.isArray(p.gallery) ? [...p.gallery] : []);
+  renderGalleryThumbs();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function deleteProperty(id) {
+  if (!confirm('Delete this property permanently?')) return;
+  try {
+    properties = properties.filter(p => String(p.id) !== String(id));
+    propSha = await saveJsonFile('properties.json', properties, propSha, `Delete property #${id}`);
+    renderProperties();
+    toast('Property deleted.');
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+function resetPropForm() {
+  document.getElementById('propForm').reset();
+  document.getElementById('pId').value = '';
+  document.getElementById('propFormTitle').textContent = 'Add New Property';
+  document.getElementById('pImgPreview').style.display = 'none';
+  currentGallery = [];
+  renderGalleryThumbs();
+}
+
+// ===== BLOGS / NEWS CRUD =====
+function renderBlogs() {
+  document.getElementById('blogCount').textContent = blogs.length;
+  const list = document.getElementById('blogList');
+  if (!blogs.length) {
+    list.innerHTML = '<div class="card"><p class="hint" style="margin:0;">No news or blog posts yet. Create one on the left.</p></div>';
+    return;
+  }
+  const sorted = [...blogs].sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
+  list.innerHTML = sorted.map(b => `
+    <div class="item-card">
+      <img src="${b.img || ''}" onerror="this.src='https://images.unsplash.com/photo-1565402170291-8491f14678db?w=300'">
+      <div class="item-info">
+        <h4>${b.title}</h4>
+        <div class="item-meta">
+          <span class="badge">${b.status || 'published'}</span>
+          ${b.category || 'General'} · ${b.date || ''}
+        </div>
+      </div>
+      <div class="item-actions">
+        <button class="btn btn-wa btn-sm" onclick="shareItem('blog', '${b.id}', 'whatsapp')" title="Share on WhatsApp">💬 WA</button>
+        <button class="btn btn-fb btn-sm" onclick="shareItem('blog', '${b.id}', 'facebook')" title="Share on Facebook">f FB</button>
+        <button class="btn btn-outline btn-sm" onclick="shareItem('blog', '${b.id}', 'copy')" title="Copy Post">📋</button>
+        <button class="btn btn-outline btn-sm" onclick="editBlog('${b.id}')">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteBlog('${b.id}')">Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function saveBlog(e) {
+  e.preventDefault();
+  const btn = document.getElementById('bSubmitBtn');
+  btn.disabled = true; btn.textContent = 'Publishing...';
+
+  const editId = document.getElementById('bId').value;
+  const item = {
+    id: editId ? (isNaN(Number(editId)) ? editId : Number(editId)) : Date.now(),
+    title: document.getElementById('bTitle').value.trim(),
+    category: document.getElementById('bCategory').value,
+    status: document.getElementById('bStatus').value,
+    author: document.getElementById('bAuthor').value.trim() || 'Mr. Kedar Kholiya',
+    readTime: document.getElementById('bReadTime').value.trim(),
+    date: document.getElementById('bDate').value.trim(),
+    img: document.getElementById('bImg').value.trim(),
+    excerpt: document.getElementById('bExcerpt').value.trim(),
+    content: document.getElementById('bContent').value.trim()
+  };
+
+  try {
+    if (editId) {
+      const idx = blogs.findIndex(b => String(b.id) === String(editId));
+      if (idx > -1) blogs[idx] = { ...blogs[idx], ...item };
+    } else {
+      blogs.unshift(item);
+    }
+    blogSha = await saveJsonFile('blogs.json', blogs, blogSha, `${editId ? 'Update' : 'Add'} post: ${item.title}`);
+    renderBlogs();
+    resetBlogForm();
+    toast('Post published! Live on site in ~1 minute.');
+    showShareBanner('blog', item);
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Publish Post';
+  }
+}
+
+function editBlog(id) {
+  const b = blogs.find(x => String(x.id) === String(id));
+  if (!b) return;
+  document.getElementById('blogFormTitle').textContent = 'Edit Post';
+  document.getElementById('bId').value = b.id;
+  document.getElementById('bTitle').value = b.title || '';
+  document.getElementById('bCategory').value = b.category || 'Market News';
+  document.getElementById('bStatus').value = b.status || 'published';
+  document.getElementById('bAuthor').value = b.author || 'Mr. Kedar Kholiya';
+  document.getElementById('bReadTime').value = b.readTime || '';
+  document.getElementById('bDate').value = b.date || '';
+  document.getElementById('bImg').value = b.img || '';
+  document.getElementById('bExcerpt').value = b.excerpt || '';
+  document.getElementById('bContent').value = b.content || '';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function deleteBlog(id) {
+  if (!confirm('Delete this post permanently?')) return;
+  try {
+    blogs = blogs.filter(b => String(b.id) !== String(id));
+    blogSha = await saveJsonFile('blogs.json', blogs, blogSha, `Delete post #${id}`);
+    renderBlogs();
+    toast('Post deleted.');
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+function resetBlogForm() {
+  document.getElementById('blogForm').reset();
+  document.getElementById('bId').value = '';
+  document.getElementById('blogFormTitle').textContent = 'Post News / Blog';
+  document.getElementById('bAuthor').value = 'Mr. Kedar Kholiya';
+  document.getElementById('bDate').value = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  document.getElementById('bImgPreview').style.display = 'none';
+}
+
+if (CONFIG) {
+  initDashboard().catch(() => {
+    localStorage.removeItem('jpe_admin_cfg');
+    CONFIG = null;
+  });
+}
+</script>
+</body>
+</html>
