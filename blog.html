@@ -71,7 +71,7 @@
   .pf-cat { font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--gold-dark); font-weight: 700; margin-bottom: 12px; }
   .pf-title { font-family: 'Cormorant Garamond', serif; font-size: 30px; font-weight: 500; color: var(--deep); line-height: 1.25; margin-bottom: 14px; }
   .pf-excerpt { font-size: 14px; color: var(--muted); line-height: 1.75; margin-bottom: 24px; }
-  .pf-meta { display: flex; align-items: center; gap: 16px; font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+  .pf-meta { display: flex; align-items: center; gap: 16px; font-size: 12px; color: var(--muted); margin-bottom: 20px; flex-wrap: wrap; }
   .pf-meta span { display: flex; align-items: center; gap: 5px; }
   .read-btn { display: inline-block; background: var(--gold); color: var(--deep); padding: 12px 28px; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; border: none; cursor: pointer; border-radius: 2px; transition: 0.2s; text-decoration: none; width: fit-content; }
   .read-btn:hover { background: var(--gold-dark); color: var(--white); }
@@ -90,7 +90,7 @@
   .pc-date { font-size: 11px; color: var(--muted); }
   .pc-link { font-size: 12px; color: var(--gold-dark); font-weight: 700; }
 
-  .empty-blog { text-align: center; padding: 80px; grid-column: 1/-1; }
+  .empty-blog { text-align: center; padding: 80px 20px; grid-column: 1/-1; background: var(--white); }
   .empty-blog h3 { font-family: 'Cormorant Garamond', serif; font-size: 28px; color: var(--deep); margin-bottom: 10px; }
   .empty-blog p { color: var(--muted); font-size: 14px; }
 
@@ -100,9 +100,9 @@
   .article-back:hover { color: var(--gold-dark); }
   .article-cat { font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--gold-dark); font-weight: 700; margin-bottom: 12px; }
   .article-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(32px, 4vw, 52px); font-weight: 400; color: var(--deep); line-height: 1.15; margin-bottom: 16px; }
-  .article-meta { display: flex; align-items: center; gap: 20px; font-size: 13px; color: var(--muted); margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--sand); flex-wrap: wrap; }
+  .article-meta { display: flex; align-items: center; gap: 20px; font-size: 13px; color: var(--muted); margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--sand); flex-wrap: wrap; }
   .article-meta span { display: flex; align-items: center; gap: 6px; }
-  .article-cover { width: 100%; max-height: 440px; object-fit: cover; display: block; margin-bottom: 40px; }
+  .article-cover { width: 100%; max-height: 440px; object-fit: cover; display: block; margin-bottom: 40px; border-radius: 2px; }
   .article-body { font-size: 16px; line-height: 1.85; color: var(--text); }
   .article-body h2 { font-family: 'Cormorant Garamond', serif; font-size: 28px; color: var(--deep); margin: 36px 0 14px; }
   .article-body h3 { font-family: 'Cormorant Garamond', serif; font-size: 22px; color: var(--deep); margin: 28px 0 10px; }
@@ -117,10 +117,11 @@
   .article-tag { background: var(--sand); color: var(--text); font-size: 11px; padding: 5px 14px; border-radius: 20px; font-weight: 500; }
 
   /* Social Share */
-  .share-section { display: flex; align-items: center; gap: 12px; padding: 20px 0; border-top: 1px solid var(--sand); border-bottom: 1px solid var(--sand); margin: 24px 0; }
+  .share-section { display: flex; align-items: center; gap: 12px; padding: 16px 0 20px; border-bottom: 1px solid var(--sand); margin-bottom: 28px; flex-wrap: wrap; }
   .share-label { font-size: 13px; color: var(--muted); font-weight: 500; }
-  .share-buttons { display: flex; gap: 10px; }
-  .share-btn { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 16px; transition: transform 0.2s, box-shadow 0.2s; border: none; cursor: pointer; }
+  .share-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+  .share-btn { height: 38px; padding: 0 14px; border-radius: 20px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; font-size: 13px; font-weight: 600; transition: transform 0.2s, box-shadow 0.2s; border: none; cursor: pointer; font-family: inherit; }
+  .share-btn.icon-only { width: 38px; padding: 0; border-radius: 50%; font-size: 15px; }
   .share-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
   .share-btn.whatsapp { background: #25D366; color: white; }
   .share-btn.facebook { background: #1877F2; color: white; }
@@ -189,14 +190,14 @@
   </a>
   <ul class="nav-links" id="nav-links">
     <li><a href="index.html">Home</a></li>
-    <li><a href="index.html#properties">Properties</a></li>
+    <li><a href="index.html#listingView">Properties</a></li>
     <li><a href="index.html#agent">About</a></li>
     <li><a href="index.html#contact">Contact</a></li>
     <li><a href="blog.html" class="active">Blog</a></li>
     <li><a href="index.html#calculators">Calculators</a></li>
     <li><a href="tel:+917054133390" class="nav-cta">📞 Call Now</a></li>
   </ul>
-  <button class="nav-hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  <button class="nav-hamburger" id="hamburger" aria-label="Toggle menu"><span></span><span></span><span></span></button>
 </nav>
 
 <!-- HERO STRIP -->
@@ -206,14 +207,9 @@
   <p>Tips, guides, and market trends to help you make smarter property decisions in Jaipur</p>
 </div>
 
-<!-- FILTER BAR -->
+<!-- FILTER BAR (auto-populated from blogs.json) -->
 <div class="filter-bar" id="filterBar">
   <button class="filter-btn active" data-cat="All" onclick="setFilter('All')">All Posts</button>
-  <button class="filter-btn" data-cat="Real Estate Tips" onclick="setFilter('Real Estate Tips')">Real Estate Tips</button>
-  <button class="filter-btn" data-cat="Market Trends" onclick="setFilter('Market Trends')">Market Trends</button>
-  <button class="filter-btn" data-cat="Finance Guide" onclick="setFilter('Finance Guide')">Finance Guide</button>
-  <button class="filter-btn" data-cat="JDA & RERA" onclick="setFilter('JDA & RERA')">JDA & RERA</button>
-  <button class="filter-btn" data-cat="Jaipur Lifestyle" onclick="setFilter('Jaipur Lifestyle')">Jaipur Lifestyle</button>
 </div>
 
 <!-- LISTING VIEW -->
@@ -230,27 +226,29 @@
     <div class="article-cat" id="artCat"></div>
     <h1 class="article-title" id="artTitle"></h1>
     <div class="article-meta" id="artMeta"></div>
-    
+
     <!-- Social Share -->
     <div class="share-section">
-      <div class="share-label">Share this article:</div>
+      <div class="share-label">Share this post:</div>
       <div class="share-buttons">
-        <button class="share-btn whatsapp" onclick="shareBlog('whatsapp')" title="Share on WhatsApp">💬</button>
-        <button class="share-btn facebook" onclick="shareBlog('facebook')" title="Share on Facebook">f</button>
-        <button class="share-btn twitter" onclick="shareBlog('twitter')" title="Share on Twitter">𝕏</button>
-        <button class="share-btn linkedin" onclick="shareBlog('linkedin')" title="Share on LinkedIn">in</button>
-        <button class="share-btn copy" onclick="copyBlogLink()" title="Copy link">🔗</button>
+        <button class="share-btn whatsapp" onclick="shareBlog('whatsapp')" title="Share formatted post on WhatsApp">💬 WhatsApp</button>
+        <button class="share-btn facebook" onclick="shareBlog('facebook')" title="Share on Facebook">f Facebook</button>
+        <button class="share-btn icon-only twitter" onclick="shareBlog('twitter')" title="Share on X">𝕏</button>
+        <button class="share-btn icon-only linkedin" onclick="shareBlog('linkedin')" title="Share on LinkedIn">in</button>
+        <button class="share-btn copy" onclick="copyBlogPost()" title="Copy formatted post">📋 Copy Post</button>
       </div>
     </div>
-    
+
     <img class="article-cover" id="artCover" src="" alt="">
     <div class="article-body" id="artBody"></div>
     <div class="article-tags" id="artTags"></div>
+
     <div class="article-cta">
       <h3>Interested in a Property in Jaipur?</h3>
       <p>Talk to our expert — Mr. Kedar Kholiya — for personalised guidance and site visits.</p>
-      <a href="https://wa.me/917054133390?text=Hi%2C%20I%20read%20your%20blog%20and%20want%20to%20know%20more%20about%20properties%20in%20Jaipur" target="_blank">💬 WhatsApp Us Now</a>
+      <a id="artWaCta" href="https://wa.me/917054133390?text=Hi%2C%20I%20read%20your%20blog%20and%20want%20to%20know%20more%20about%20properties%20in%20Jaipur" target="_blank">💬 WhatsApp Us Now</a>
     </div>
+
     <div class="related">
       <h3>More Articles</h3>
       <div class="related-grid" id="relatedGrid"></div>
@@ -266,166 +264,181 @@
     </div>
     <div class="footer-links-row">
       <a href="index.html">Home</a>
-      <a href="index.html#properties">Properties</a>
+      <a href="index.html#listingView">Properties</a>
       <a href="blog.html">Blog</a>
       <a href="index.html#contact">Contact</a>
     </div>
   </div>
   <div class="footer-bottom">
-    <span>© 2025 Jaipur PrimeEstate. All rights reserved.</span>
+    <span>© 2026 Jaipur PrimeEstate. All rights reserved.</span>
     <span><a href="tel:+917054133390">+91 70541 33390</a></span>
   </div>
 </footer>
 
 <div class="floating-cta">
-  <a href="tel:+917054133390" class="fab fab-call">📞</a>
-  <a href="https://wa.me/917054133390" class="fab fab-wa" target="_blank">💬</a>
+  <a href="tel:+917054133390" class="fab fab-call" title="Call Now">📞</a>
+  <a href="https://wa.me/917054133390" class="fab fab-wa" target="_blank" title="WhatsApp">💬</a>
 </div>
 
-<div class="copy-notification" id="copyNotification">Link copied to clipboard!</div>
+<div class="copy-notification" id="copyNotification">Copied to clipboard!</div>
 
 <script>
+const FALLBACK_IMG = 'https://images.unsplash.com/photo-1565402170291-8491f14678db?w=800&q=80';
+let ALL_BLOGS = [];
+let currentArticleId = null;
+let activeFilter = 'All';
+
 // ===== HAMBURGER =====
 document.getElementById('hamburger').addEventListener('click', () => {
   document.getElementById('nav-links').classList.toggle('open');
 });
 
-// ===== SOCIAL SHARING FUNCTIONS =====
-let currentArticleId = null;
-
-function shareBlog(platform) {
-  const posts = getBlogs();
-  const post = posts.find(p => p.id === currentArticleId);
-  if (!post) return;
-  
-  const url = `${window.location.origin}${window.location.pathname}?id=${currentArticleId}`;
-  const title = post.title;
-  const text = `${title} - Jaipur PrimeEstate`;
-  
-  let shareUrl = '';
-  
-  switch(platform) {
-    case 'whatsapp':
-      shareUrl = `https://wa.me/?text=${encodeURIComponent(text + ' - ' + url)}`;
-      break;
-    case 'facebook':
-      shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
-      break;
-    case 'twitter':
-      shareUrl = `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
-      break;
-    case 'linkedin':
-      shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
-      break;
-  }
-  
-  if (shareUrl) {
-    window.open(shareUrl, '_blank', 'width=600,height=400');
-  }
+// ===== SOCIAL SHARING =====
+function buildFormattedBlogPost(post) {
+  const url = `${window.location.origin}${window.location.pathname}?id=${post.id}`;
+  const lines = [
+    `📰 *${post.title}*`,
+    post.category ? `🏷️ ${post.category}` : '',
+    '',
+    post.excerpt || '',
+    '',
+    `🔗 *Read Full Article:*`,
+    url,
+    '',
+    `📞 *Call / WhatsApp:* +91 7054133390`,
+    `— *Jaipur PrimeEstate*`
+  ].filter(v => v !== undefined);
+  return { text: lines.join('\n'), url };
 }
 
-function copyBlogLink() {
-  const url = `${window.location.origin}${window.location.pathname}?id=${currentArticleId}`;
-  
+function copyText(text, msg) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(url).then(() => {
-      showCopyNotification();
-    }).catch(() => {
-      fallbackCopy(url);
-    });
+    navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
   } else {
-    fallbackCopy(url);
+    fallbackCopy(text, msg);
   }
 }
 
-function fallbackCopy(text) {
-  const textArea = document.createElement('textarea');
-  textArea.value = text;
-  textArea.style.position = 'fixed';
-  textArea.style.left = '-999999px';
-  document.body.appendChild(textArea);
-  textArea.select();
+function fallbackCopy(text, msg) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.left = '-999999px';
+  document.body.appendChild(ta);
+  ta.select();
   try {
     document.execCommand('copy');
-    showCopyNotification();
-  } catch (err) {
-    console.error('Failed to copy:', err);
+    showToast(msg);
+  } catch (e) { console.error(e); }
+  document.body.removeChild(ta);
+}
+
+function showToast(msg = 'Copied to clipboard!') {
+  const el = document.getElementById('copyNotification');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function shareBlog(platform) {
+  const post = getBlogs().find(p => String(p.id) === String(currentArticleId));
+  if (!post) return;
+  const { text, url } = buildFormattedBlogPost(post);
+
+  if (platform === 'whatsapp') {
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+  } else if (platform === 'facebook') {
+    copyText(text, 'Post copied! Paste it in Facebook & click Post.');
+    window.open(
+      `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}&quote=${encodeURIComponent(text)}`,
+      '_blank',
+      'width=650,height=520'
+    );
+  } else if (platform === 'twitter') {
+    window.open(`https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(post.title + ' – Jaipur PrimeEstate')}`, '_blank', 'width=600,height=400');
+  } else if (platform === 'linkedin') {
+    window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`, '_blank', 'width=600,height=400');
   }
-  document.body.removeChild(textArea);
 }
 
-function showCopyNotification() {
-  const notification = document.getElementById('copyNotification');
-  notification.classList.add('show');
-  setTimeout(() => {
-    notification.classList.remove('show');
-  }, 2000);
+function copyBlogPost() {
+  const post = getBlogs().find(p => String(p.id) === String(currentArticleId));
+  if (!post) return;
+  const { text } = buildFormattedBlogPost(post);
+  copyText(text, 'Formatted post copied to clipboard!');
 }
 
-// ===== BLOG DATA =====
-let ALL_BLOGS = [];
-
-async function initBlogs() {
-  try {
-    const resp = await fetch('blogs.json');
-    if (!resp.ok) throw new Error('Failed to load blogs');
-    ALL_BLOGS = await resp.json();
-    renderListing();
-  } catch (e) {
-    console.error('Error loading blogs:', e);
-  }
-}
-
+// ===== BLOG DATA & FILTERS =====
 function getBlogs() {
-  return ALL_BLOGS.filter(p => p.status === 'published');
+  return ALL_BLOGS.filter(p => !p.status || p.status === 'published');
 }
 
-// ===== FILTER =====
-let activeFilter = 'All';
+function buildFilterBar() {
+  const cats = [...new Set(getBlogs().map(p => p.category).filter(Boolean))];
+  const bar = document.getElementById('filterBar');
+  bar.innerHTML = `<button class="filter-btn ${activeFilter === 'All' ? 'active' : ''}" data-cat="All" onclick="setFilter('All')">All Posts</button>` +
+    cats.map(c => `<button class="filter-btn ${activeFilter === c ? 'active' : ''}" data-cat="${c}" onclick="setFilter('${c.replace(/'/g, "\\'")}')">${c}</button>`).join('');
+}
+
 function setFilter(cat) {
   activeFilter = cat;
   document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
   renderListing();
 }
 
+// ===== FORMAT CONTENT (HTML or Plain Text from Admin) =====
+function formatArticleBody(content, excerpt) {
+  const raw = (content || '').trim();
+  if (!raw) return `<p>${excerpt || ''}</p>`;
+  if (/<[a-z][\s\S]*>/i.test(raw)) return raw;
+  return raw
+    .split(/\n\s*\n/)
+    .map(para => `<p>${para.trim().replace(/\n/g, '<br>')}</p>`)
+    .join('');
+}
+
 // ===== LISTING =====
 function renderListing() {
-  const posts = getBlogs().sort((a,b) => b.id - a.id);
+  const posts = getBlogs().sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
   const filtered = activeFilter === 'All' ? posts : posts.filter(p => p.category === activeFilter);
   const grid = document.getElementById('listingGrid');
+
   if (!filtered.length) {
     grid.innerHTML = `<div class="empty-blog"><h3>No posts in this category yet.</h3><p>Check back soon for new articles!</p></div>`;
     return;
   }
+
   let html = '';
   filtered.forEach((p, i) => {
+    const imgSrc = p.img || FALLBACK_IMG;
     if (i === 0) {
-      html += `<div class="post-featured fade-up" onclick="openArticle(${p.id})">
-        <div class="pf-img"><img src="${p.img||''}" alt="${p.title}" onerror="this.src='https://images.unsplash.com/photo-1565402170291-8491f14678db?w=800&q=80'"></div>
+      html += `<div class="post-featured fade-up" onclick="openArticle('${p.id}')">
+        <div class="pf-img"><img src="${imgSrc}" alt="${p.title}" onerror="this.src='${FALLBACK_IMG}'"></div>
         <div class="pf-body">
-          <div class="pf-cat">${p.category||'General'}</div>
+          <div class="pf-cat">${p.category || 'General'}</div>
           <div class="pf-title">${p.title}</div>
-          <div class="pf-excerpt">${p.excerpt||''}</div>
+          <div class="pf-excerpt">${p.excerpt || ''}</div>
           <div class="pf-meta">
-            <span>✍️ ${p.author||'Jaipur PrimeEstate'}</span>
-            <span>📅 ${p.date||''}</span>
-            <span>⏱️ ${p.readTime||'5 min read'}</span>
+            <span>✍️ ${p.author || 'Jaipur PrimeEstate'}</span>
+            <span>📅 ${p.date || ''}</span>
+            <span>⏱️ ${p.readTime || '3 min read'}</span>
           </div>
-          <button class="read-btn" onclick="openArticle(${p.id})">Read Article →</button>
+          <button class="read-btn" onclick="event.stopPropagation(); openArticle('${p.id}')">Read Article →</button>
         </div>
       </div>`;
     } else {
-      html += `<div class="post-card fade-up" onclick="openArticle(${p.id})" style="animation-delay:${(i-1)*0.08}s">
+      html += `<div class="post-card fade-up" onclick="openArticle('${p.id}')" style="animation-delay:${(i - 1) * 0.08}s">
         <div class="pc-img">
-          <img src="${p.img||''}" alt="${p.title}" onerror="this.src='https://images.unsplash.com/photo-1565402170291-8491f14678db?w=600&q=80'">
-          <span class="pc-cat-tag">${p.category||'General'}</span>
+          <img src="${imgSrc}" alt="${p.title}" onerror="this.src='${FALLBACK_IMG}'">
+          <span class="pc-cat-tag">${p.category || 'General'}</span>
         </div>
         <div class="pc-body">
           <div class="pc-title">${p.title}</div>
-          <div class="pc-excerpt">${p.excerpt||''}</div>
+          <div class="pc-excerpt">${p.excerpt || ''}</div>
         </div>
         <div class="pc-footer">
-          <span class="pc-date">${p.date||''}</span>
+          <span class="pc-date">${p.date || ''}</span>
           <span class="pc-link">Read More →</span>
         </div>
       </div>`;
@@ -434,69 +447,107 @@ function renderListing() {
   grid.innerHTML = html;
 }
 
-// ===== ARTICLE =====
-function openArticle(id) {
-  currentArticleId = id; // Store current article ID for sharing
+// ===== ARTICLE VIEW =====
+function openArticle(id, pushHistory = true) {
   const posts = getBlogs();
-  const post = posts.find(p => p.id === id);
-  if (!post) return;
+  const post = posts.find(p => String(p.id) === String(id));
+  if (!post) {
+    showListing(false);
+    return;
+  }
+
+  currentArticleId = post.id;
+  document.title = `${post.title} – Jaipur PrimeEstate`;
   document.getElementById('artCat').textContent = post.category || 'General';
   document.getElementById('artTitle').textContent = post.title;
   document.getElementById('artMeta').innerHTML = `
     <span>✍️ ${post.author || 'Jaipur PrimeEstate'}</span>
     <span>📅 ${post.date || ''}</span>
-    <span>⏱️ ${post.readTime || '5 min read'}</span>`;
-  const cover = document.getElementById('artCover');
-  if (post.img) { cover.src = post.img; cover.style.display = 'block'; }
-  else { cover.style.display = 'none'; }
-  document.getElementById('artBody').innerHTML = post.content || `<p>${post.excerpt || ''}</p>`;
-  const tags = document.getElementById('artTags');
-  if (post.tags && post.tags.length) {
-    tags.innerHTML = '<span>Tags:</span>' + post.tags.map(t => `<span class="article-tag">${t}</span>`).join('');
-  } else { tags.innerHTML = ''; }
+    <span>⏱️ ${post.readTime || '3 min read'}</span>`;
 
-  // Related
-  const related = posts.filter(p => p.id !== id && p.category === post.category).slice(0, 3);
+  const cover = document.getElementById('artCover');
+  if (post.img) {
+    cover.src = post.img;
+    cover.alt = post.title;
+    cover.onerror = () => { cover.src = FALLBACK_IMG; };
+    cover.style.display = 'block';
+  } else {
+    cover.style.display = 'none';
+  }
+
+  document.getElementById('artBody').innerHTML = formatArticleBody(post.content, post.excerpt);
+
+  const tags = document.getElementById('artTags');
+  if (Array.isArray(post.tags) && post.tags.length) {
+    tags.style.display = 'flex';
+    tags.innerHTML = '<span>Tags:</span>' + post.tags.map(t => `<span class="article-tag">${t}</span>`).join('');
+  } else {
+    tags.style.display = 'none';
+  }
+
+  // Pre-fill WhatsApp CTA with article title
+  const waMsg = `Hi, I read your article "${post.title}" and want to know more about properties in Jaipur.`;
+  document.getElementById('artWaCta').href = `https://wa.me/917054133390?text=${encodeURIComponent(waMsg)}`;
+
+  // Related articles (same category first, fallback to other recent posts)
+  let related = posts.filter(p => String(p.id) !== String(post.id) && p.category === post.category).slice(0, 3);
+  if (!related.length) {
+    related = posts.filter(p => String(p.id) !== String(post.id)).slice(0, 3);
+  }
   const relGrid = document.getElementById('relatedGrid');
   relGrid.innerHTML = related.length ? related.map(r => `
-    <div class="related-card" onclick="openArticle(${r.id})">
-      <img src="${r.img||''}" alt="${r.title}" onerror="this.src='https://images.unsplash.com/photo-1565402170291-8491f14678db?w=400&q=80'">
+    <div class="related-card" onclick="openArticle('${r.id}')">
+      <img src="${r.img || FALLBACK_IMG}" alt="${r.title}" onerror="this.src='${FALLBACK_IMG}'">
       <div class="related-card-body">
-        <div class="related-card-cat">${r.category}</div>
+        <div class="related-card-cat">${r.category || 'General'}</div>
         <div class="related-card-title">${r.title}</div>
       </div>
-    </div>`).join('') : '<p style="color:var(--muted);font-size:14px;grid-column:1/-1">No related articles yet.</p>';
+    </div>`).join('') : '<p style="color:var(--muted);font-size:14px;grid-column:1/-1">No other articles yet.</p>';
 
   document.getElementById('listingView').style.display = 'none';
   document.getElementById('articleView').style.display = 'block';
   document.getElementById('filterBar').style.display = 'none';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
-  // Update URL
-  history.pushState({ id }, '', `?id=${id}`);
+  if (pushHistory) {
+    history.pushState({ id: post.id }, '', `?id=${post.id}`);
+  }
 }
 
-function showListing() {
+function showListing(pushHistory = true) {
+  document.title = 'Blog – Jaipur PrimeEstate';
   document.getElementById('listingView').style.display = 'block';
   document.getElementById('articleView').style.display = 'none';
   document.getElementById('filterBar').style.display = 'flex';
-  history.pushState({}, '', 'blog.html');
+  if (pushHistory) {
+    history.pushState({}, '', 'blog.html');
+  }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-// Handle browser back button
 window.addEventListener('popstate', (e) => {
-  if (e.state && e.state.id) openArticle(e.state.id);
-  else showListing();
+  if (e.state && e.state.id) openArticle(e.state.id, false);
+  else showListing(false);
 });
 
 // ===== INIT =====
-initBlogs();
-renderListing();
+async function initBlogs() {
+  try {
+    const resp = await fetch('blogs.json?t=' + Date.now());
+    if (!resp.ok) throw new Error('Failed to load blogs.json');
+    ALL_BLOGS = await resp.json();
+    buildFilterBar();
+    renderListing();
 
-// Check if URL has ?id=
-const urlId = new URLSearchParams(location.search).get('id');
-if (urlId) openArticle(+urlId);
+    const urlId = new URLSearchParams(location.search).get('id');
+    if (urlId) openArticle(urlId, false);
+  } catch (e) {
+    console.error('Error loading blogs:', e);
+    document.getElementById('listingGrid').innerHTML = `<div class="empty-blog"><h3>Could not load articles.</h3><p>Please refresh the page and try again.</p></div>`;
+  }
+}
+
+initBlogs();
 </script>
 </body>
 </html>
