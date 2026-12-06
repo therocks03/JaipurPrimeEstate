@@ -605,13 +605,34 @@ async function handleLogin(e) {
     branch: document.getElementById('ghBranch').value.trim() || 'main',
     token: document.getElementById('ghToken').value.trim()
   };
+
   try {
+    // 1. Verify token
+    const userRes = await fetch('https://api.github.com/user', {
+      headers: { 'Authorization': `Bearer ${CONFIG.token}`, 'Accept': 'application/vnd.github+json' }
+    });
+    if (!userRes.ok) {
+      throw new Error(`Token rejected (HTTP ${userRes.status}). Make sure you copied the full token with no spaces.`);
+    }
+
+    // 2. Verify repo exists & token has access
+    const repoRes = await fetch(`https://api.github.com/repos/${CONFIG.owner}/${CONFIG.repo}`, {
+      headers: { 'Authorization': `Bearer ${CONFIG.token}`, 'Accept': 'application/vnd.github+json' }
+    });
+    if (!repoRes.ok) {
+      throw new Error(`Repo "${CONFIG.owner}/${CONFIG.repo}" not found or no access (HTTP ${repoRes.status}).`);
+    }
+    const repoData = await repoRes.json();
+    if (!CONFIG.branch) CONFIG.branch = repoData.default_branch;
+
+    // 3. Load properties.json & blogs.json
     await initDashboard();
     localStorage.setItem('jpe_admin_cfg', JSON.stringify(CONFIG));
     toast('Connected to GitHub!');
   } catch (err) {
     CONFIG = null;
-    toast('Login failed: check username, repo, or token permissions.', 'error');
+    alert('Login Error:\n' + err.message);
+    toast(err.message, 'error');
   }
 }
 
