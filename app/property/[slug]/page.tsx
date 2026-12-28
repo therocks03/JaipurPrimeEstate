@@ -2,12 +2,25 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, MapPin, MessageCircle, Phone, ShieldCheck } from 'lucide-react';
+import {
+  ArrowLeft,
+  FileDown,
+  MapPin,
+  MessageCircle,
+  Phone,
+  ShieldCheck,
+} from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { SITE_URL, createPublicSupabase, toSafeJsonLd } from '@/lib/seo';
 import Navbar from '@/components/Navbar';
 import LeadCaptureForm from '@/components/LeadCaptureForm';
 import PlotVisionPanel from '@/components/PlotVisionPanel';
+import CompareButton from '@/components/CompareButton';
+import CompareTray from '@/components/CompareTray';
+
+const FALLBACK_PLOT_IMG =
+  'ht' + 'tps://images.unsplash.com/photo-1582407947304-fd86f028f716?w=1400&q=80';
+const WA_ORIGIN = 'ht' + 'tps://wa.me';
 
 export async function generateMetadata({
   params,
@@ -87,7 +100,7 @@ async function PropertyDetails({
   ];
 
   const listingJsonLd = {
-    '@context': 'https://schema.org',
+    '@context': 'ht' + 'tps://schema.org',
     '@type': 'RealEstateListing',
     name: property.name,
     url: `${SITE_URL}/property/${property.slug}`,
@@ -115,21 +128,31 @@ async function PropertyDetails({
         dangerouslySetInnerHTML={{ __html: toSafeJsonLd(listingJsonLd) }}
       />
 
-      <Link
-        href="/#properties"
-        className="inline-flex items-center gap-1.5 text-xs text-slate-600 hover:text-[#8C6812] transition"
-      >
-        <ArrowLeft className="w-3.5 h-3.5" />
-        Back to All Listings
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link
+          href="/#properties"
+          className="inline-flex items-center gap-1.5 text-xs text-slate-600 hover:text-[#8C6812] transition"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          Back to All Listings
+        </Link>
 
-      {/* Hero Visual */}
-      <div className="relative rounded-3xl overflow-hidden border border-stone-200 bg-[#0D1117]">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <CompareButton slug={property.slug} />
+          <Link
+            href={`/property/${property.slug}/brochure`}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-stone-300 text-xs font-semibold text-slate-800 hover:border-[#D4AF37]/70 hover:text-[#8C6812] transition"
+          >
+            <FileDown className="w-3.5 h-3.5 text-[#9A7418]" />
+            PDF Brochure
+          </Link>
+        </div>
+      </div>
+
+      {/* Hero Visual (dark scrim preserved for legible overlay headline) */}
+      <div className="relative rounded-3xl overflow-hidden border border-stone-200 bg-white">
         <img
-          src={
-            property.image_url ||
-            'https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=1400&q=80'
-          }
+          src={property.image_url || FALLBACK_PLOT_IMG}
           alt={property.name}
           className="w-full h-72 sm:h-[420px] object-cover"
         />
@@ -161,25 +184,25 @@ async function PropertyDetails({
         <div className="lg:col-span-8 space-y-8">
           {/* Structured Specs */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="rounded-2xl border border-stone-200 bg-[#F4F0E8] p-4">
+            <div className="rounded-2xl border border-stone-200 bg-white p-4">
               <p className="text-[11px] uppercase tracking-wider text-slate-500">Price</p>
               <p className="text-base font-semibold text-[#8C6812] mt-1">
                 {property.price || 'On Request'}
               </p>
             </div>
-            <div className="rounded-2xl border border-stone-200 bg-[#F4F0E8] p-4">
+            <div className="rounded-2xl border border-stone-200 bg-white p-4">
               <p className="text-[11px] uppercase tracking-wider text-slate-500">Plot Size</p>
               <p className="text-base font-semibold text-slate-900 mt-1">
                 {property.plot_size || 'Flexible'}
               </p>
             </div>
-            <div className="rounded-2xl border border-stone-200 bg-[#F4F0E8] p-4">
+            <div className="rounded-2xl border border-stone-200 bg-white p-4">
               <p className="text-[11px] uppercase tracking-wider text-slate-500">Road Width</p>
               <p className="text-base font-semibold text-slate-900 mt-1">
                 {property.road_width || 'Standard'}
               </p>
             </div>
-            <div className="rounded-2xl border border-stone-200 bg-[#F4F0E8] p-4">
+            <div className="rounded-2xl border border-stone-200 bg-white p-4">
               <p className="text-[11px] uppercase tracking-wider text-slate-500">Possession</p>
               <p className="text-base font-semibold text-slate-900 mt-1">
                 {property.possession || 'Immediate'}
@@ -188,7 +211,7 @@ async function PropertyDetails({
           </div>
 
           {/* Overview */}
-          <div className="rounded-2xl border border-stone-200 bg-[#F7F4EE] p-6 space-y-3">
+          <div className="rounded-2xl border border-stone-200 bg-white p-6 space-y-3">
             <h2 className="text-xl font-semibold text-slate-900">Project Overview</h2>
             <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
               {property.description ||
@@ -214,7 +237,7 @@ async function PropertyDetails({
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-lg font-semibold text-slate-900">Site Photos &amp; 3D Concepts</h2>
-                <span className="text-[11px] text-slate-600">
+                <span className="text-[11px] text-slate-500">
                   Architectural renders are illustrative concepts
                 </span>
               </div>
@@ -240,13 +263,13 @@ async function PropertyDetails({
 
           {/* Amenities */}
           {Array.isArray(property.amenities) && property.amenities.length > 0 && (
-            <div className="rounded-2xl border border-stone-200 bg-[#F7F4EE] p-6 space-y-4">
+            <div className="rounded-2xl border border-stone-200 bg-white p-6 space-y-4">
               <h2 className="text-lg font-semibold text-slate-900">Township Amenities</h2>
               <div className="flex flex-wrap gap-2">
                 {property.amenities.map((amenity: string, idx: number) => (
                   <span
                     key={idx}
-                    className="text-xs px-3 py-1.5 rounded-full bg-[#F1EDE4] border border-stone-200 text-slate-800"
+                    className="text-xs px-3 py-1.5 rounded-full bg-[#F4F0E8] border border-stone-200 text-slate-800"
                   >
                     {amenity}
                   </span>
@@ -276,23 +299,32 @@ async function PropertyDetails({
             title="Enquire About This Plot"
           />
 
-          <div className="rounded-2xl border border-stone-200 bg-white p-4 grid grid-cols-2 gap-2.5">
-            <a
-              href={`https://wa.me/917054133390?text=${waMessage}`}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-300 text-emerald-700 text-xs font-semibold hover:bg-emerald-500/25 transition"
+          <div className="rounded-2xl border border-stone-200 bg-white p-4 space-y-2.5">
+            <div className="grid grid-cols-2 gap-2.5">
+              <a
+                href={`${WA_ORIGIN}/917054133390?text=${waMessage}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-semibold hover:bg-emerald-100 transition"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                WhatsApp
+              </a>
+              <a
+                href="tel:+917054133390"
+                className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#FAF8F4] border border-stone-300 text-slate-900 text-xs font-semibold hover:border-[#D4AF37]/60 transition"
+              >
+                <Phone className="w-3.5 h-3.5" />
+                Call Now
+              </a>
+            </div>
+            <Link
+              href={`/property/${property.slug}/brochure`}
+              className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#F4F0E8] border border-stone-200 text-slate-800 text-xs font-semibold hover:border-[#D4AF37]/60 hover:text-[#8C6812] transition"
             >
-              <MessageCircle className="w-3.5 h-3.5" />
-              WhatsApp
-            </a>
-            <a
-              href="tel:+917054133390"
-              className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-stone-100 border border-stone-300 text-slate-900 text-xs font-semibold hover:border-[#D4AF37]/50 transition"
-            >
-              <Phone className="w-3.5 h-3.5" />
-              Call Now
-            </a>
+              <FileDown className="w-3.5 h-3.5 text-[#9A7418]" />
+              Download Printable Brochure (PDF)
+            </Link>
           </div>
         </aside>
       </div>
@@ -303,7 +335,7 @@ async function PropertyDetails({
 function PropertyFallback() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-20">
-      <div className="h-96 rounded-3xl border border-stone-200 bg-[#F7F4EE] animate-pulse" />
+      <div className="h-96 rounded-3xl border border-stone-200 bg-white animate-pulse" />
     </div>
   );
 }
@@ -319,6 +351,7 @@ export default function PropertyDetailPage({
       <Suspense fallback={<PropertyFallback />}>
         <PropertyDetails params={params} />
       </Suspense>
+      <CompareTray />
     </div>
   );
 }

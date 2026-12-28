@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, MapPin } from 'lucide-react';
+import { ArrowRight, MapPin, Scale } from 'lucide-react';
 import { CORRIDORS } from '@/lib/corridors';
 
 export default function CorridorStrip() {
@@ -19,13 +19,22 @@ export default function CorridorStrip() {
           </h2>
         </div>
 
-        <Link
-          href="/plots"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8C6812] hover:underline"
-        >
-          View All Corridors
-          <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
+        <div className="flex flex-wrap items-center gap-4">
+          <Link
+            href="/compare"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-[#8C6812] transition"
+          >
+            <Scale className="w-3.5 h-3.5 text-[#9A7418]" />
+            Compare Plots
+          </Link>
+          <Link
+            href="/plots"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8C6812] hover:underline"
+          >
+            View All Corridors
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
