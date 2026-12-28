@@ -1,6 +1,7 @@
 ﻿import { Suspense } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
+import SmartPropertySearch from '@/components/SmartPropertySearch';
 
 async function LivePropertiesAndNews() {
   const supabase = await createClient();
@@ -8,7 +9,7 @@ async function LivePropertiesAndNews() {
   const [{ data: properties }, { data: blogs }] = await Promise.all([
     supabase
       .from('properties')
-      .select('*')
+      .select('id, slug, name, type, price, plot_size, location, tag, image_url')
       .neq('status', 'Sold')
       .order('created_at', { ascending: false }),
     supabase
@@ -21,55 +22,7 @@ async function LivePropertiesAndNews() {
 
   return (
     <>
-      {/* Properties Grid */}
-      <section id="properties" className="max-w-6xl mx-auto px-4 py-16">
-        <div className="flex items-end justify-between mb-8">
-          <div>
-            <p className="text-xs uppercase tracking-widest text-[#A07830] font-semibold">Live Inventory</p>
-            <h2 className="text-3xl font-serif text-[#1A1208] mt-1">Featured Properties</h2>
-          </div>
-          <span className="text-sm text-[#7A6A50]">{properties?.length || 0} Available</span>
-        </div>
-
-        {!properties || properties.length === 0 ? (
-          <div className="bg-white border border-[#e8dfc8] rounded p-10 text-center text-[#7A6A50]">
-            No properties listed yet. Add your first listing from <Link href="/admin" className="underline text-[#A07830]">/admin</Link>.
-          </div>
-        ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {properties.map((p) => (
-              <Link
-                key={p.id}
-                href={`/property/${p.slug}`}
-                className="group bg-white border border-[#e8dfc8] rounded overflow-hidden shadow-sm hover:shadow-md transition flex flex-col"
-              >
-                <div className="relative h-52 bg-[#F0E8D6] overflow-hidden">
-                  <img
-                    src={p.image_url || 'https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=800&q=80'}
-                    alt={p.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                  />
-                  {p.tag && (
-                    <span className="absolute top-3 left-3 bg-[#1A1208]/85 text-[#C9A84C] text-xs font-semibold px-2.5 py-1 rounded">
-                      {p.tag}
-                    </span>
-                  )}
-                </div>
-                <div className="p-5 flex-1 flex flex-col">
-                  <h3 className="text-lg font-semibold text-[#1A1208] group-hover:text-[#A07830] transition">
-                    {p.name}
-                  </h3>
-                  <p className="text-sm text-[#7A6A50] mt-1">{p.location}</p>
-                  <div className="mt-4 pt-4 border-t border-[#F0E8D6] flex items-center justify-between text-sm">
-                    <span className="font-bold text-[#1A1208]">{p.price || 'Price on Request'}</span>
-                    <span className="text-xs text-[#7A6A50]">{p.plot_size || p.type}</span>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
-      </section>
+      <SmartPropertySearch initialProperties={properties || []} />
 
       {/* Latest News & Blogs */}
       <section id="news" className="bg-[#F0E8D6]/60 py-16 px-4 border-t border-[#e8dfc8]">
@@ -109,17 +62,17 @@ export default function HomePage() {
       {/* Header */}
       <header className="bg-[#1A1208] text-white sticky top-0 z-50 border-b border-[#C9A84C]/30">
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
-          <Link href="/" className="text-2xl font-serif text-[#C9A84C] tracking-wide">
+          <Link className="text-2xl font-serif text-[#C9A84C] tracking-wide" href="/">
             Jaipur PrimeEstate
           </Link>
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
             <a href="#properties" className="hover:text-[#C9A84C] transition">Properties</a>
             <a href="#news" className="hover:text-[#C9A84C] transition">News &amp; Guides</a>
-            <Link href="/admin" className="text-xs px-3 py-1.5 border border-[#C9A84C]/50 rounded text-[#C9A84C] hover:bg-[#C9A84C] hover:text-[#1A1208] transition">
+            <Link className="text-xs px-3 py-1.5 border border-[#C9A84C]/50 rounded text-[#C9A84C] hover:bg-[#C9A84C] hover:text-[#1A1208] transition" href="/admin">
               Admin
             </Link>
             <a
-              href="https://wa.me/917054133390?text=Hi%20Jaipur%20PrimeEstate%2C%20I%20am%20interested%20in%20JDA%20approved%20plots."
+              href="[https://wa.me/917054133390?text=Hi%20Jaipur%20PrimeEstate%2C%20I%20am%20interested%20in%20JDA%20approved%20plots](https://wa.me/917054133390?text=Hi%20Jaipur%20PrimeEstate%2C%20I%20am%20interested%20in%20JDA%20approved%20plots)."
               target="_blank"
               rel="noreferrer"
               className="bg-[#25D366] text-white px-4 py-2 rounded font-semibold hover:brightness-95 transition"
@@ -150,7 +103,7 @@ export default function HomePage() {
               Explore Live Listings
             </a>
             <a
-              href="https://wa.me/917054133390"
+              href="[https://wa.me/917054133390](https://wa.me/917054133390)"
               target="_blank"
               rel="noreferrer"
               className="border border-white/30 px-6 py-3 rounded font-semibold hover:bg-white/10 transition"
@@ -161,8 +114,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      <Suspense fallback={<ListingsFallback />}>
-        <LivePropertiesAndNews />
+      <Suspense fallback={<ListingsFallback/>}>
+        <LivePropertiesAndNews/>
       </Suspense>
 
       {/* Footer */}

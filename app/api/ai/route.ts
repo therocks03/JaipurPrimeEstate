@@ -39,7 +39,7 @@ function cleanJsonText(raw: string) {
 }
 
 async function callGeminiJson(prompt: string, apiKey: string) {
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
   const endpoint = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){encodeURIComponent(model)}:generateContent`;
 
   const response = await fetch(endpoint, {
@@ -51,7 +51,6 @@ async function callGeminiJson(prompt: string, apiKey: string) {
     body: JSON.stringify({
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
       generationConfig: {
-        temperature: 0.4,
         responseMimeType: 'application/json',
       },
     }),
@@ -129,7 +128,6 @@ export async function POST(req: Request) {
     const apiKey = process.env.GEMINI_API_KEY;
     const supabase = await createClient();
 
-    // PUBLIC: Smart Property Search
     if (mode === 'smart_search') {
       const query = String(body?.query || '').trim().slice(0, 240);
       if (!query) {
@@ -215,7 +213,6 @@ Rules:
       }
     }
 
-    // ADMIN-ONLY MODES
     const { data: userData } = await supabase.auth.getUser();
     if (!userData.user || userData.user.email !== ADMIN_EMAIL) {
       return NextResponse.json({ error: 'Unauthorized. Sign in as admin first.' }, { status: 401 });

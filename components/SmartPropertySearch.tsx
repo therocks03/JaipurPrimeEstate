@@ -118,7 +118,7 @@ export default function SmartPropertySearch({
         </span>
       </div>
 
-      {/* Smart Search Bar */}
+      {/* Smart Search Bar + Quick Chips */}
       <div className="bg-white border border-[#e8dfc8] rounded-lg p-4 shadow-sm mb-8">
         <form onSubmit={handleSubmit} className="flex flex-wrap gap-3">
           <div className="relative flex-1 min-w-[240px]">
@@ -207,7 +207,7 @@ export default function SmartPropertySearch({
       ) : (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {displayedProperties.map((p) => (
-            <Link className="group bg-white border border-[#e8dfc8] rounded overflow-hidden shadow-sm hover:shadow-md transition flex flex-col" href="{`/property/${p.slug}`}" key="{p.id}">
+            <Link className="group bg-white border border-[#e8dfc8] rounded overflow-hidden shadow-sm hover:shadow-md transition flex flex-col" href={`/property/${p.slug}`} key={p.id}>
               <div className="relative h-52 bg-[#F0E8D6] overflow-hidden">
                 <img
                   src={p.image_url || '[https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=800&q=80](https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=800&q=80)'}
