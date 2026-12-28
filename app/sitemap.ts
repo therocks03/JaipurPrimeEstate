@@ -1,10 +1,24 @@
 import type { MetadataRoute } from 'next';
 import { SITE_URL, createPublicSupabase } from '@/lib/seo';
+import { CORRIDORS } from '@/lib/corridors';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const corridorEntries: MetadataRoute.Sitemap = [
+    {
+      url: `${SITE_URL}/plots`,
+      changeFrequency: 'weekly',
+      priority: 0.85,
+    },
+    ...CORRIDORS.map((c) => ({
+      url: `${SITE_URL}/plots/${c.slug}`,
+      changeFrequency: 'weekly' as const,
+      priority: 0.8,
+    })),
+  ];
+
   const supabase = createPublicSupabase();
   if (!supabase) {
-    return [{ url: SITE_URL, changeFrequency: 'daily', priority: 1 }];
+    return [{ url: SITE_URL, changeFrequency: 'daily', priority: 1 }, ...corridorEntries];
   }
 
   const [{ data: properties }, { data: blogs }] = await Promise.all([
@@ -49,6 +63,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'daily',
       priority: 1,
     },
+    ...corridorEntries,
     ...propertyEntries,
     ...blogEntries,
   ];

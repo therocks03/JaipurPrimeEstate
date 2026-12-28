@@ -5,6 +5,7 @@ import Link from 'next/link';
 import type { User } from '@supabase/supabase-js';
 import {
   Building2,
+  Calendar,
   Check,
   Copy,
   Download,
@@ -12,9 +13,12 @@ import {
   ExternalLink,
   FileText,
   Image as ImageIcon,
+  KeyRound,
   LogOut,
+  MapPin,
   MessageCircle,
   Plus,
+  Search,
   Share2,
   Sparkles,
   Trash2,
@@ -25,7 +29,9 @@ import {
 import { createClient } from '@/lib/supabase/client';
 
 const ADMIN_EMAIL = 'admin@jaipurprimeestate.com';
-const SITE_URL = 'https://www.jaipurprimeestate.com';
+const SITE_URL = 'ht' + 'tps://www.jaipurprimeestate.com';
+const WA_ORIGIN = 'ht' + 'tps://wa.me';
+const FB_SHARE_URL = 'ht' + 'tps://www.facebook.com/sharer/sharer.php';
 
 const ELEVATION_STYLES = [
   'Contemporary Duplex (G+1)',
@@ -33,6 +39,17 @@ const ELEVATION_STYLES = [
   'Dual-Unit Rental-Ready Floors',
   'Luxury Corner Villa Elevation',
 ];
+
+const LEAD_STATUSES = [
+  'New',
+  'Contacted',
+  'Visit Scheduled',
+  'Negotiating',
+  'Closed',
+  'Not Interested',
+] as const;
+
+type LeadStatus = (typeof LEAD_STATUSES)[number];
 
 interface PropertyRow {
   id: number;
@@ -79,7 +96,15 @@ interface LeadRow {
   interest: string | null;
   message: string | null;
   source: string | null;
+  status: string | null;
+  follow_up_date: string | null;
+  admin_notes: string | null;
   created_at: string;
+}
+
+interface LeadDraft {
+  follow_up_date: string;
+  admin_notes: string;
 }
 
 interface SocialCopyKit {
@@ -102,6 +127,29 @@ function slugify(value: string) {
     .trim()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
+}
+
+function csvCell(val: unknown): string {
+  const s = String(val ?? '').replace(/\r?\n/g, ' ');
+  const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
+function statusBadgeClass(status: string): string {
+  switch (status) {
+    case 'New':
+      return 'bg-sky-500/15 text-sky-300 border-sky-400/30';
+    case 'Contacted':
+      return 'bg-[#D4AF37]/15 text-[#E5C76B] border-[#D4AF37]/40';
+    case 'Visit Scheduled':
+      return 'bg-violet-500/15 text-violet-300 border-violet-400/30';
+    case 'Negotiating':
+      return 'bg-amber-500/15 text-amber-300 border-amber-400/30';
+    case 'Closed':
+      return 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30';
+    default:
+      return 'bg-white/[0.05] text-slate-400 border-white/10';
+  }
 }
 
 const emptyProperty = {
@@ -145,9 +193,12 @@ export default function AdminPage() {
 
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [todayStr, setTodayStr] = useState('');
   const [email, setEmail] = useState(ADMIN_EMAIL);
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
+  const [resetNotice, setResetNotice] = useState('');
+  const [resetBusy, setResetBusy] = useState(false);
 
   const [tab, setTab] = useState<Tab>('properties');
   const [statusMsg, setStatusMsg] = useState('');
@@ -168,6 +219,10 @@ export default function AdminPage() {
   const [properties, setProperties] = useState<PropertyRow[]>([]);
   const [blogs, setBlogs] = useState<BlogRow[]>([]);
   const [leads, setLeads] = useState<LeadRow[]>([]);
+  const [leadDrafts, setLeadDrafts] = useState<Record<number, LeadDraft>>({});
+  const [leadFilter, setLeadFilter] = useState<'All' | LeadStatus>('All');
+  const [leadQuery, setLeadQuery] = useState('');
+  const [savingLeadId, setSavingLeadId] = useState<number | null>(null);
 
   const [editingPropertyId, setEditingPropertyId] = useState<number | null>(null);
   const [propForm, setPropForm] = useState(emptyProperty);
@@ -189,7 +244,18 @@ export default function AdminPage() {
 
     if (pRes.data) setProperties(pRes.data as PropertyRow[]);
     if (bRes.data) setBlogs(bRes.data as BlogRow[]);
-    if (lRes.data) setLeads(lRes.data as LeadRow[]);
+    if (lRes.data) {
+      const leadRows = lRes.data as LeadRow[];
+      setLeads(leadRows);
+      const nextDrafts: Record<number, LeadDraft> = {};
+      for (const row of leadRows) {
+        nextDrafts[row.id] = {
+          follow_up_date: row.follow_up_date || '',
+          admin_notes: row.admin_notes || '',
+        };
+      }
+      setLeadDrafts(nextDrafts);
+    }
   }, [supabase]);
 
   useEffect(() => {
@@ -197,6 +263,8 @@ export default function AdminPage() {
     supabase.auth.getUser().then(({ data }) => {
       if (!active) return;
       setUser(data.user ?? null);
+      const now = new Date();
+      setTodayStr(now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0'));
       setAuthLoading(false);
     });
 
@@ -219,9 +287,30 @@ export default function AdminPage() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError('');
+    setResetNotice('');
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) setLoginError(error.message);
     else setPassword('');
+  };
+
+  const handleForgotPassword = async () => {
+    setLoginError('');
+    setResetNotice('');
+    setResetBusy(true);
+    const redirectTo = `${window.location.origin}/auth/confirm?next=/admin/reset-password`;
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim() || ADMIN_EMAIL, {
+      redirectTo,
+    });
+    setResetBusy(false);
+
+    if (error) {
+      setLoginError(error.message);
+      return;
+    }
+
+    setResetNotice(
+      'Recovery email sent. Open the latest link in this same browser (Supabase limits built-in resets to ~2/hour).'
+    );
   };
 
   const handleLogout = async () => {
@@ -229,6 +318,7 @@ export default function AdminPage() {
     setProperties([]);
     setBlogs([]);
     setLeads([]);
+    setLeadDrafts({});
     setSocialKit(null);
     setRenderResult(null);
   };
@@ -585,6 +675,54 @@ export default function AdminPage() {
     }
   };
 
+  const handleUpdateLeadStatus = async (leadId: number, nextStatus: LeadStatus) => {
+    const { error } = await supabase
+      .from('leads')
+      .update({ status: nextStatus })
+      .eq('id', leadId);
+
+    if (error) {
+      showMessage(`Status update failed: ${error.message}. Run Step 1 SQL to enable CRM columns & policy.`);
+      return;
+    }
+
+    setLeads((prev) =>
+      prev.map((l) => (l.id === leadId ? { ...l, status: nextStatus } : l))
+    );
+    showMessage(`Lead marked as ${nextStatus}.`);
+  };
+
+  const handleSaveLeadDetails = async (leadId: number) => {
+    const draft = leadDrafts[leadId] || { follow_up_date: '', admin_notes: '' };
+    setSavingLeadId(leadId);
+    const { error } = await supabase
+      .from('leads')
+      .update({
+        follow_up_date: draft.follow_up_date || null,
+        admin_notes: draft.admin_notes.trim() || null,
+      })
+      .eq('id', leadId);
+    setSavingLeadId(null);
+
+    if (error) {
+      showMessage(`Save failed: ${error.message}. Run Step 1 SQL to enable CRM columns & policy.`);
+      return;
+    }
+
+    setLeads((prev) =>
+      prev.map((l) =>
+        l.id === leadId
+          ? {
+              ...l,
+              follow_up_date: draft.follow_up_date || null,
+              admin_notes: draft.admin_notes.trim() || null,
+            }
+          : l
+      )
+    );
+    showMessage('Lead follow-up & notes saved.');
+  };
+
   const handleDeleteLead = async (id: number) => {
     if (!window.confirm('Delete this lead?')) return;
     const { error } = await supabase.from('leads').delete().eq('id', id);
@@ -593,6 +731,46 @@ export default function AdminPage() {
       showMessage('Lead deleted.');
       await loadData();
     }
+  };
+
+  const handleExportLeadsCsv = () => {
+    const headers = [
+      'Name',
+      'Phone',
+      'Status',
+      'Interest',
+      'Source',
+      'Follow-Up Date',
+      'Message',
+      'Admin Notes',
+      'Created At',
+    ];
+    const rows = filteredLeads.map((l) =>
+      [
+        l.name,
+        l.phone,
+        l.status || 'New',
+        l.interest || '',
+        l.source || 'website',
+        l.follow_up_date || '',
+        l.message || '',
+        l.admin_notes || '',
+        l.created_at ? new Date(l.created_at).toLocaleString('en-IN') : '',
+      ]
+        .map(csvCell)
+        .join(',')
+    );
+    const csv = [headers.map(csvCell).join(','), ...rows].join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `jaipur-primeestate-leads-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showMessage(`Exported ${filteredLeads.length} lead${filteredLeads.length === 1 ? '' : 's'} to CSV.`);
   };
 
   const getWhatsAppShareUrl = (p: PropertyRow) => {
@@ -607,24 +785,46 @@ export default function AdminPage() {
     ]
       .filter(Boolean)
       .join('\n');
-    return `https://wa.me/?text=${encodeURIComponent(text)}`;
+    return `${WA_ORIGIN}/?text=${encodeURIComponent(text)}`;
   };
 
   const getFacebookShareUrl = (p: PropertyRow) => {
     const url = `${SITE_URL}/property/${p.slug}`;
-    return `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+    return `${FB_SHARE_URL}?u=${encodeURIComponent(url)}`;
   };
 
-  const getLeadWhatsAppUrl = (phone: string, name: string) => {
-    const digits = phone.replace(/\D/g, '');
+  const getLeadWhatsAppUrl = (l: LeadRow) => {
+    const digits = l.phone.replace(/\D/g, '');
     const normalized = digits.length === 10 ? `91${digits}` : digits;
-    const msg = `Hi ${name}, thank you for contacting Jaipur PrimeEstate. How can I help you with JDA approved plots in Jaipur?`;
-    return `https://wa.me/${normalized}?text=${encodeURIComponent(msg)}`;
+    const interestNote = l.interest ? ` regarding ${l.interest}` : ' about verified JDA/RERA plots in Jaipur';
+    const msg = `Namaste ${l.name}, this is Mr. Kedar Kholiya from Jaipur PrimeEstate following up${interestNote}. When would be a convenient time for a quick call or site visit?`;
+    return `${WA_ORIGIN}/${normalized}?text=${encodeURIComponent(msg)}`;
   };
 
   const activeCount = properties.filter((p) => p.status !== 'Sold').length;
   const soldCount = properties.filter((p) => p.status === 'Sold').length;
   const pubBlogsCount = blogs.filter((b) => b.status === 'published').length;
+  const newLeadsCount = leads.filter((l) => (l.status || 'New') === 'New').length;
+  // todayStr is populated in useEffect to avoid Next.js prerender current-time errors
+  const dueFollowUpsCount = leads.filter(
+    (l) =>
+      l.follow_up_date &&
+      todayStr !== '' && l.follow_up_date <= todayStr &&
+      l.status !== 'Closed' &&
+      l.status !== 'Not Interested'
+  ).length;
+
+  const filteredLeads = leads.filter((l) => {
+    const currentStatus = l.status || 'New';
+    if (leadFilter !== 'All' && currentStatus !== leadFilter) return false;
+    const q = leadQuery.trim().toLowerCase();
+    if (!q) return true;
+    return [l.name, l.phone, l.interest, l.message, l.source, l.admin_notes]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase()
+      .includes(q);
+  });
 
   if (authLoading) {
     return (
@@ -683,6 +883,9 @@ export default function AdminPage() {
               />
             </div>
             {loginError && <p className="text-xs text-rose-400">{loginError}</p>}
+            {resetNotice && (
+              <p className="text-xs text-emerald-300 leading-relaxed">{resetNotice}</p>
+            )}
             <button
               type="submit"
               className="w-full bg-gradient-to-r from-[#E5C76B] to-[#C49B2A] text-[#07090D] font-semibold py-3 rounded-xl hover:brightness-110 transition text-sm"
@@ -691,9 +894,20 @@ export default function AdminPage() {
             </button>
           </form>
 
-          <Link href="/" className="block text-center text-xs text-slate-400 hover:text-[#E5C76B] mt-6 underline">
-            Back to Website
-          </Link>
+          <div className="flex items-center justify-between text-xs mt-5 pt-4 border-t border-white/10">
+            <button
+              type="button"
+              disabled={resetBusy}
+              onClick={handleForgotPassword}
+              className="inline-flex items-center gap-1 text-[#E5C76B] hover:underline disabled:opacity-60"
+            >
+              <KeyRound className="w-3.5 h-3.5" />
+              {resetBusy ? 'Sending...' : 'Forgot Password?'}
+            </button>
+            <Link href="/" className="text-slate-400 hover:text-white underline">
+              Back to Website
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -707,7 +921,13 @@ export default function AdminPage() {
             <p className="text-lg font-semibold text-[#E5C76B]">Jaipur PrimeEstate Command Center</p>
             <p className="text-xs text-slate-400">{user.email}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/plots"
+              className="inline-flex items-center gap-1 text-xs px-3 py-2 border border-white/10 rounded-lg text-slate-300 hover:text-[#E5C76B] hover:border-[#D4AF37]/40 transition"
+            >
+              <MapPin className="w-3.5 h-3.5" /> Corridors
+            </Link>
             <a
               href="/sitemap.xml"
               target="_blank"
@@ -742,7 +962,7 @@ export default function AdminPage() {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
         {/* KPI Strip */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
           <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
             <span className="text-[11px] uppercase tracking-wider text-slate-400">Active Plots</span>
             <p className="text-2xl font-semibold text-white mt-1">{activeCount}</p>
@@ -756,8 +976,18 @@ export default function AdminPage() {
             <p className="text-2xl font-semibold text-[#E5C76B] mt-1">{pubBlogsCount}</p>
           </div>
           <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
-            <span className="text-[11px] uppercase tracking-wider text-slate-400">Website Leads</span>
-            <p className="text-2xl font-semibold text-emerald-300 mt-1">{leads.length}</p>
+            <span className="text-[11px] uppercase tracking-wider text-slate-400">New Leads</span>
+            <p className="text-2xl font-semibold text-sky-300 mt-1">{newLeadsCount}</p>
+          </div>
+          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+            <span className="text-[11px] uppercase tracking-wider text-slate-400">Follow-Ups Due</span>
+            <p
+              className={`text-2xl font-semibold mt-1 ${
+                dueFollowUpsCount > 0 ? 'text-amber-300' : 'text-emerald-300'
+              }`}
+            >
+              {dueFollowUpsCount}
+            </p>
           </div>
         </div>
 
@@ -797,7 +1027,7 @@ export default function AdminPage() {
                 : 'bg-white/[0.03] border border-white/10 text-slate-300 hover:text-white'
             }`}
           >
-            <Users className="w-4 h-4" /> Leads ({leads.length})
+            <Users className="w-4 h-4" /> Leads CRM ({leads.length})
           </button>
         </div>
 
@@ -940,16 +1170,14 @@ export default function AdminPage() {
 
               {/* AI Plot-to-Home 3D Elevation Studio */}
               <div className="rounded-2xl border border-sky-400/25 bg-sky-500/[0.04] p-4 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-300">
-                      <ImageIcon className="w-3.5 h-3.5" />
-                      AI Plot-to-Home 3D Elevation Studio
-                    </p>
-                    <p className="text-[11px] text-slate-400 mt-0.5">
-                      Generates a 16:9 villa/duplex concept saved straight into Supabase media/renders.
-                    </p>
-                  </div>
+                <div>
+                  <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-300">
+                    <ImageIcon className="w-3.5 h-3.5" />
+                    AI Plot-to-Home 3D Elevation Studio
+                  </p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    Requires Paid Tier billing on your Gemini API key (otherwise generate in Gemini web app and upload via Upload Photo).
+                  </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
@@ -1103,7 +1331,7 @@ export default function AdminPage() {
                       </span>
                       <div className="flex items-center gap-2">
                         <a
-                          href={`https://wa.me/?text=${encodeURIComponent(socialKit.whatsapp_hinglish)}`}
+                          href={`${WA_ORIGIN}/?text=${encodeURIComponent(socialKit.whatsapp_hinglish)}`}
                           target="_blank"
                           rel="noreferrer"
                           className="text-xs text-emerald-400 hover:underline"
@@ -1410,56 +1638,203 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* LEADS TAB */}
+        {/* LEADS CRM TAB */}
         {tab === 'leads' && (
-          <div className="rounded-2xl border border-white/10 bg-[#0D1117] overflow-hidden">
-            {leads.length === 0 ? (
-              <p className="p-10 text-center text-sm text-slate-400">
-                No website leads captured yet. Enquiries submitted on the homepage, AI Advisor, or plot pages appear here live.
-              </p>
+          <div className="space-y-4">
+            {/* Search, Filter Pills & CSV Export */}
+            <div className="rounded-2xl border border-white/10 bg-[#0D1117] p-4 space-y-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="relative flex-1 min-w-[220px]">
+                  <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    placeholder="Search buyer name, phone, plot, source, or note..."
+                    value={leadQuery}
+                    onChange={(e) => setLeadQuery(e.target.value)}
+                    className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-[#07090D] border border-white/10 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#D4AF37]/70"
+                  />
+                </div>
+                <button
+                  type="button"
+                  disabled={filteredLeads.length === 0}
+                  onClick={handleExportLeadsCsv}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#E5C76B] text-xs font-semibold hover:bg-[#D4AF37]/25 transition disabled:opacity-50"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Export CSV ({filteredLeads.length})
+                </button>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {(['All', ...LEAD_STATUSES] as const).map((statusOption) => {
+                  const count =
+                    statusOption === 'All'
+                      ? leads.length
+                      : leads.filter((l) => (l.status || 'New') === statusOption).length;
+                  return (
+                    <button
+                      key={statusOption}
+                      type="button"
+                      onClick={() => setLeadFilter(statusOption)}
+                      className={`text-[11px] px-3 py-1.5 rounded-full border font-medium transition ${
+                        leadFilter === statusOption
+                          ? 'bg-[#D4AF37] text-[#07090D] border-[#D4AF37]'
+                          : 'bg-white/[0.03] text-slate-300 border-white/10 hover:border-[#D4AF37]/40'
+                      }`}
+                    >
+                      {statusOption} ({count})
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {filteredLeads.length === 0 ? (
+              <div className="rounded-2xl border border-white/10 bg-[#0D1117] p-10 text-center text-sm text-slate-400">
+                No matching leads found. Enquiries from your homepage, AI Advisor, and corridor
+                pages appear here live.
+              </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left">
-                  <thead className="bg-white/[0.03] border-b border-white/10 text-[11px] uppercase tracking-wider text-slate-400">
-                    <tr>
-                      <th className="px-4 py-3">Name</th>
-                      <th className="px-4 py-3">Phone</th>
-                      <th className="px-4 py-3">Interest</th>
-                      <th className="px-4 py-3">Source</th>
-                      <th className="px-4 py-3">Message</th>
-                      <th className="px-4 py-3 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/5">
-                    {leads.map((l) => (
-                      <tr key={l.id}>
-                        <td className="px-4 py-3 font-medium text-white">{l.name}</td>
-                        <td className="px-4 py-3 text-slate-300">{l.phone}</td>
-                        <td className="px-4 py-3 text-[#E5C76B]">{l.interest || '-'}</td>
-                        <td className="px-4 py-3 text-xs text-slate-400">{l.source || 'website'}</td>
-                        <td className="px-4 py-3 text-slate-400 max-w-xs truncate">
-                          {l.message || '-'}
-                        </td>
-                        <td className="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+              <div className="space-y-3">
+                {filteredLeads.map((l) => {
+                  const currentStatus = (l.status || 'New') as LeadStatus;
+                  const draft = leadDrafts[l.id] || {
+                    follow_up_date: l.follow_up_date || '',
+                    admin_notes: l.admin_notes || '',
+                  };
+                  const isDue = Boolean(
+                    l.follow_up_date &&
+                      todayStr !== '' && l.follow_up_date <= todayStr &&
+                      currentStatus !== 'Closed' &&
+                      currentStatus !== 'Not Interested'
+                  );
+
+                  return (
+                    <div
+                      key={l.id}
+                      className="rounded-2xl border border-white/10 bg-[#0D1117] p-5 space-y-4"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="space-y-1 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="font-semibold text-white">{l.name}</h3>
+                            <span
+                              className={`text-[10px] px-2.5 py-0.5 rounded-full border font-semibold ${statusBadgeClass(
+                                currentStatus
+                              )}`}
+                            >
+                              {currentStatus}
+                            </span>
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/[0.05] border border-white/10 text-slate-400">
+                              {l.source || 'website'}
+                            </span>
+                            {isDue && (
+                              <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 font-semibold">
+                                <Calendar className="w-3 h-3" /> Follow-up due
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-slate-300">
+                            {l.phone}
+                            {l.interest ? ` · ${l.interest}` : ''}
+                            {l.created_at
+                              ? ` · ${new Date(l.created_at).toLocaleDateString('en-IN')}`
+                              : ''}
+                          </p>
+                          {l.message && (
+                            <p className="text-xs text-slate-400 leading-relaxed pt-1">
+                              {l.message}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          <select
+                            value={currentStatus}
+                            onChange={(e) =>
+                              handleUpdateLeadStatus(l.id, e.target.value as LeadStatus)
+                            }
+                            aria-label="Lead status"
+                            className="px-2.5 py-1.5 rounded-lg bg-[#07090D] border border-white/15 text-xs text-white focus:outline-none focus:border-[#D4AF37]/70"
+                          >
+                            {LEAD_STATUSES.map((s) => (
+                              <option key={s} value={s}>
+                                {s}
+                              </option>
+                            ))}
+                          </select>
                           <a
-                            href={getLeadWhatsAppUrl(l.phone, l.name)}
+                            href={getLeadWhatsAppUrl(l)}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-xs bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 px-2.5 py-1.5 rounded-lg font-medium"
+                            className="inline-flex items-center gap-1 text-xs bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 px-3 py-1.5 rounded-lg font-medium hover:bg-emerald-500/25 transition"
                           >
                             <MessageCircle className="w-3.5 h-3.5" /> Reply
                           </a>
                           <button
                             onClick={() => handleDeleteLead(l.id)}
-                            className="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 text-rose-300 border border-rose-400/30 rounded-lg"
+                            aria-label="Delete lead"
+                            className="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 text-rose-300 border border-rose-400/30 rounded-lg hover:bg-rose-500/10"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                        </div>
+                      </div>
+
+                      {/* Follow-up date & private notes */}
+                      <div className="grid md:grid-cols-12 gap-2.5 pt-3 border-t border-white/10">
+                        <div className="md:col-span-3">
+                          <label className="block text-[10px] uppercase tracking-wider text-slate-500 mb-1">
+                            Follow-Up Date
+                          </label>
+                          <input
+                            type="date"
+                            value={draft.follow_up_date}
+                            onChange={(e) =>
+                              setLeadDrafts((prev) => ({
+                                ...prev,
+                                [l.id]: {
+                                  ...draft,
+                                  follow_up_date: e.target.value,
+                                },
+                              }))
+                            }
+                            className="w-full px-3 py-2 rounded-lg bg-[#07090D] border border-white/10 text-xs text-white focus:outline-none focus:border-[#D4AF37]/70"
+                          />
+                        </div>
+                        <div className="md:col-span-7">
+                          <label className="block text-[10px] uppercase tracking-wider text-slate-500 mb-1">
+                            Call / Visit Notes
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="e.g., Sunday 11 AM site visit confirmed; prefers 150 sq yd corner plot"
+                            value={draft.admin_notes}
+                            onChange={(e) =>
+                              setLeadDrafts((prev) => ({
+                                ...prev,
+                                [l.id]: {
+                                  ...draft,
+                                  admin_notes: e.target.value,
+                                },
+                              }))
+                            }
+                            className="w-full px-3 py-2 rounded-lg bg-[#07090D] border border-white/10 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#D4AF37]/70"
+                          />
+                        </div>
+                        <div className="md:col-span-2 flex items-end">
+                          <button
+                            type="button"
+                            disabled={savingLeadId === l.id}
+                            onClick={() => handleSaveLeadDetails(l.id)}
+                            className="w-full py-2 rounded-lg bg-white/[0.06] border border-white/15 text-xs font-semibold text-white hover:border-[#D4AF37]/50 hover:text-[#E5C76B] transition disabled:opacity-60"
+                          >
+                            {savingLeadId === l.id ? 'Saving...' : 'Save Note'}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>

@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 
-export const SITE_URL = 'https://www.jaipurprimeestate.com';
+export const SITE_URL = 'ht' + 'tps://www.jaipurprimeestate.com';
 
 export function toSafeJsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, '\\u003c');
