@@ -1,11 +1,63 @@
 import { Suspense } from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, MapPin, MessageCircle, Phone, ShieldCheck } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
+import { SITE_URL, createPublicSupabase, toSafeJsonLd } from '@/lib/seo';
 import Navbar from '@/components/Navbar';
 import LeadCaptureForm from '@/components/LeadCaptureForm';
 import PlotVisionPanel from '@/components/PlotVisionPanel';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const supabase = createPublicSupabase();
+  if (!supabase) {
+    return { title: 'Property Details | Jaipur PrimeEstate' };
+  }
+
+  const { data: property } = await supabase
+    .from('properties')
+    .select('name, location, price, plot_size, tag, description, image_url')
+    .eq('slug', slug)
+    .maybeSingle();
+
+  if (!property) {
+    return { title: 'Property Not Found | Jaipur PrimeEstate' };
+  }
+
+  const title = `${property.name} — ${property.location || 'Jaipur'} | Jaipur PrimeEstate`;
+  const summaryParts = [
+    property.tag,
+    property.plot_size,
+    property.price,
+    property.description,
+  ].filter(Boolean);
+  const description =
+    summaryParts.join(' · ').slice(0, 158) ||
+    `Verified residential plot listing in ${property.location || 'Jaipur'} by Jaipur PrimeEstate.`;
+  const canonicalUrl = `${SITE_URL}/property/${slug}`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: canonicalUrl },
+    openGraph: {
+      title,
+      description,
+      url: canonicalUrl,
+      siteName: 'Jaipur PrimeEstate',
+      type: 'website',
+      images: property.image_url
+        ? [{ url: property.image_url, alt: property.name }]
+        : undefined,
+    },
+  };
+}
 
 async function PropertyDetails({
   params,
@@ -27,14 +79,47 @@ async function PropertyDetails({
     ? property.images.filter((url: unknown): url is string => typeof url === 'string' && url.length > 0)
     : [];
 
+  const allImages = [
+    ...(typeof property.image_url === 'string' && property.image_url.length > 0
+      ? [property.image_url]
+      : []),
+    ...extraImages,
+  ];
+
+  const listingJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'RealEstateListing',
+    name: property.name,
+    url: `${SITE_URL}/property/${property.slug}`,
+    description:
+      property.description ||
+      `${property.tag || 'JDA & RERA approved'} plot in ${property.location || 'Jaipur'}.`,
+    datePosted: property.created_at || undefined,
+    image: allImages.length > 0 ? allImages : undefined,
+    provider: {
+      '@type': 'RealEstateAgent',
+      name: 'Jaipur PrimeEstate',
+      telephone: '+91-7054133390',
+      url: SITE_URL,
+    },
+  };
+
   const waMessage = encodeURIComponent(
     `Hi Jaipur PrimeEstate, I am interested in "${property.name}" (${property.location || 'Jaipur'}). Please share approved layout details and site visit timings.`
   );
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
-      <Link className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-[#E5C76B] transition" href="/#properties">
-        <ArrowLeft className="w-3.5 h-3.5"/>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: toSafeJsonLd(listingJsonLd) }}
+      />
+
+      <Link
+        href="/#properties"
+        className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-[#E5C76B] transition"
+      >
+        <ArrowLeft className="w-3.5 h-3.5" />
         Back to All Listings
       </Link>
 
@@ -53,7 +138,7 @@ async function PropertyDetails({
           <div className="flex flex-wrap items-center gap-2 mb-3">
             {property.tag && (
               <span className="inline-flex items-center gap-1 rounded-full bg-[#07090D]/80 border border-[#D4AF37]/50 px-3 py-1 text-xs font-medium text-[#E5C76B]">
-                <ShieldCheck className="w-3.5 h-3.5"/>
+                <ShieldCheck className="w-3.5 h-3.5" />
                 {property.tag}
               </span>
             )}
@@ -65,7 +150,7 @@ async function PropertyDetails({
             {property.name}
           </h1>
           <p className="inline-flex items-center gap-1.5 text-sm text-slate-300 mt-2">
-            <MapPin className="w-4 h-4 text-[#D4AF37]"/>
+            <MapPin className="w-4 h-4 text-[#D4AF37]" />
             {property.location || 'Jaipur'}
           </p>
         </div>
@@ -106,7 +191,8 @@ async function PropertyDetails({
           <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 space-y-3">
             <h2 className="text-xl font-semibold text-white">Project Overview</h2>
             <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-line">
-              {property.description || 'Contact Jaipur PrimeEstate for complete layout details and site visit scheduling.'}
+              {property.description ||
+                'Contact Jaipur PrimeEstate for complete layout details and site visit scheduling.'}
             </p>
             {property.map_url && (
               <div className="pt-2">
@@ -116,24 +202,39 @@ async function PropertyDetails({
                   rel="noreferrer"
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E5C76B] hover:underline"
                 >
-                  <MapPin className="w-3.5 h-3.5"/>
+                  <MapPin className="w-3.5 h-3.5" />
                   Open Location on Google Maps
                 </a>
               </div>
             )}
           </div>
 
-          {/* Extra Gallery */}
+          {/* Gallery & AI 3D Home Renders */}
           {extraImages.length > 0 && (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {extraImages.map((imgUrl: string, idx: number) => (
-                <img
-                  key={idx}
-                  src={imgUrl}
-                  alt={`${property.name} photo ${idx + 1}`}
-                  className="w-full h-36 object-cover rounded-xl border border-white/10"
-                />
-              ))}
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-lg font-semibold text-white">Site Photos &amp; 3D Concepts</h2>
+                <span className="text-[11px] text-slate-400">
+                  Architectural renders are illustrative concepts
+                </span>
+              </div>
+              <div className="grid sm:grid-cols-2 gap-3.5">
+                {extraImages.map((imgUrl: string, idx: number) => (
+                  <a
+                    key={idx}
+                    href={imgUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group overflow-hidden rounded-2xl border border-white/10 bg-[#0D1117]"
+                  >
+                    <img
+                      src={imgUrl}
+                      alt={`${property.name} concept view ${idx + 1}`}
+                      className="w-full h-52 object-cover group-hover:scale-105 transition duration-500"
+                    />
+                  </a>
+                ))}
+              </div>
             </div>
           )}
 
@@ -155,12 +256,25 @@ async function PropertyDetails({
           )}
 
           {/* AI Plot-to-Home & Buyer Verification */}
-          <PlotVisionPanel property={{ name: property.name, plot_size: property.plot_size, road_width: property.road_width, location: property.location, type: property.type, rera_number: property.rera_number }} />
+          <PlotVisionPanel
+            property={{
+              name: property.name,
+              plot_size: property.plot_size,
+              road_width: property.road_width,
+              location: property.location,
+              type: property.type,
+              rera_number: property.rera_number,
+            }}
+          />
         </div>
 
         {/* Sticky Steady Lead Capture Column */}
         <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
-          <LeadCaptureForm defaultInterest={property.name} source={`property:${property.slug}`} title="Enquire About This Plot"/>
+          <LeadCaptureForm
+            defaultInterest={property.name}
+            source={`property:${property.slug}`}
+            title="Enquire About This Plot"
+          />
 
           <div className="rounded-2xl border border-white/10 bg-[#0D1117] p-4 grid grid-cols-2 gap-2.5">
             <a
@@ -169,14 +283,14 @@ async function PropertyDetails({
               rel="noreferrer"
               className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold hover:bg-emerald-500/25 transition"
             >
-              <MessageCircle className="w-3.5 h-3.5"/>
+              <MessageCircle className="w-3.5 h-3.5" />
               WhatsApp
             </a>
             <a
               href="tel:+917054133390"
               className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-white/[0.05] border border-white/15 text-white text-xs font-semibold hover:border-[#D4AF37]/50 transition"
             >
-              <Phone className="w-3.5 h-3.5"/>
+              <Phone className="w-3.5 h-3.5" />
               Call Now
             </a>
           </div>
@@ -201,9 +315,9 @@ export default function PropertyDetailPage({
 }) {
   return (
     <div className="min-h-screen bg-[#07090D] text-slate-100">
-      <Navbar/>
-      <Suspense fallback={<PropertyFallback/>}>
-        <PropertyDetails params={params}/>
+      <Navbar />
+      <Suspense fallback={<PropertyFallback />}>
+        <PropertyDetails params={params} />
       </Suspense>
     </div>
   );

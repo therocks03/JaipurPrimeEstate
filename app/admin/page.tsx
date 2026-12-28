@@ -7,9 +7,11 @@ import {
   Building2,
   Check,
   Copy,
+  Download,
   Edit3,
   ExternalLink,
   FileText,
+  Image as ImageIcon,
   LogOut,
   MessageCircle,
   Plus,
@@ -24,6 +26,13 @@ import { createClient } from '@/lib/supabase/client';
 
 const ADMIN_EMAIL = 'admin@jaipurprimeestate.com';
 const SITE_URL = 'https://www.jaipurprimeestate.com';
+
+const ELEVATION_STYLES = [
+  'Contemporary Duplex (G+1)',
+  'Jaipur Modern Courtyard Villa',
+  'Dual-Unit Rental-Ready Floors',
+  'Luxury Corner Villa Elevation',
+];
 
 interface PropertyRow {
   id: number;
@@ -40,6 +49,7 @@ interface PropertyRow {
   possession: string | null;
   map_url: string | null;
   image_url: string | null;
+  images: string[] | null;
   amenities: string[] | null;
   description: string | null;
   created_at: string;
@@ -78,6 +88,12 @@ interface SocialCopyKit {
   instagram_caption: string;
 }
 
+interface RenderResult {
+  publicUrl: string;
+  model: string;
+  usedReferenceImage: boolean;
+}
+
 type Tab = 'properties' | 'blogs' | 'leads';
 
 function slugify(value: string) {
@@ -102,6 +118,7 @@ const emptyProperty = {
   possession: 'Immediate',
   map_url: '',
   image_url: '',
+  images: [] as string[],
   amenities: '',
   description: '',
 };
@@ -140,6 +157,11 @@ export default function AdminPage() {
   const [socialKit, setSocialKit] = useState<SocialCopyKit | null>(null);
   const [copiedKey, setCopiedKey] = useState('');
 
+  const [renderStyle, setRenderStyle] = useState(ELEVATION_STYLES[0]);
+  const [useSourceImage, setUseSourceImage] = useState(true);
+  const [rendering, setRendering] = useState(false);
+  const [renderResult, setRenderResult] = useState<RenderResult | null>(null);
+
   const [aiBlogTopic, setAiBlogTopic] = useState('');
   const [aiBlogLoading, setAiBlogLoading] = useState(false);
 
@@ -155,7 +177,7 @@ export default function AdminPage() {
 
   const showMessage = (msg: string) => {
     setStatusMsg(msg);
-    setTimeout(() => setStatusMsg(''), 4500);
+    setTimeout(() => setStatusMsg(''), 5500);
   };
 
   const loadData = useCallback(async () => {
@@ -208,6 +230,7 @@ export default function AdminPage() {
     setBlogs([]);
     setLeads([]);
     setSocialKit(null);
+    setRenderResult(null);
   };
 
   const handleCopyText = async (key: string, text: string) => {
@@ -254,6 +277,87 @@ export default function AdminPage() {
     } finally {
       setAiPropLoading(false);
     }
+  };
+
+  const handleRenderElevation = async () => {
+    if (!propForm.name.trim() && !propForm.location.trim()) {
+      showMessage('Enter at least a Property Name or Location before rendering a 3D concept.');
+      return;
+    }
+
+    setRendering(true);
+    setRenderResult(null);
+    try {
+      const res = await fetch('/api/render-elevation', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          property: {
+            name: propForm.name,
+            slug: propForm.slug,
+            type: propForm.type,
+            plot_size: propForm.plot_size,
+            road_width: propForm.road_width,
+            location: propForm.location,
+          },
+          style: renderStyle,
+          useSourceImage: useSourceImage && Boolean(propForm.image_url.trim()),
+          sourceImageUrl: propForm.image_url.trim(),
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showMessage(`Render Error: ${data.error || 'Could not generate image.'}`);
+        return;
+      }
+
+      setRenderResult({
+        publicUrl: String(data.publicUrl),
+        model: String(data.model || 'gemini-nano-banana-3'),
+        usedReferenceImage: Boolean(data.usedReferenceImage),
+      });
+      showMessage('3D elevation rendered and saved to Supabase media/renders. Choose Add to Gallery or Set as Cover.');
+    } catch {
+      showMessage('Network error contacting /api/render-elevation.');
+    } finally {
+      setRendering(false);
+    }
+  };
+
+  const handleAddRenderToGallery = () => {
+    if (!renderResult) return;
+    setPropForm((prev) => ({
+      ...prev,
+      images: prev.images.includes(renderResult.publicUrl)
+        ? prev.images
+        : [...prev.images, renderResult.publicUrl],
+    }));
+    showMessage(
+      editingPropertyId
+        ? 'Added 3D concept to gallery—click Update Property to save it live.'
+        : 'Added 3D concept to gallery—click Publish Property to save it live.'
+    );
+  };
+
+  const handleUseRenderAsCover = () => {
+    if (!renderResult) return;
+    setPropForm((prev) => ({
+      ...prev,
+      image_url: renderResult.publicUrl,
+    }));
+    showMessage(
+      editingPropertyId
+        ? 'Set as cover photo—click Update Property to save it live.'
+        : 'Set as cover photo—click Publish Property to save it live.'
+    );
+  };
+
+  const handleRemoveGalleryImage = (urlToRemove: string) => {
+    setPropForm((prev) => ({
+      ...prev,
+      images: prev.images.filter((url) => url !== urlToRemove),
+    }));
   };
 
   const handleGenerateBlogDraft = async () => {
@@ -346,6 +450,7 @@ export default function AdminPage() {
       possession: propForm.possession.trim(),
       map_url: propForm.map_url.trim(),
       image_url: propForm.image_url.trim(),
+      images: propForm.images,
       amenities: propForm.amenities
         .split(',')
         .map((a) => a.trim())
@@ -365,11 +470,13 @@ export default function AdminPage() {
     showMessage(editingPropertyId ? 'Property updated.' : 'Property published.');
     setEditingPropertyId(null);
     setPropForm(emptyProperty);
+    setRenderResult(null);
     await loadData();
   };
 
   const handleEditProperty = (p: PropertyRow) => {
     setEditingPropertyId(p.id);
+    setRenderResult(null);
     setPropForm({
       name: p.name || '',
       slug: p.slug || '',
@@ -384,6 +491,7 @@ export default function AdminPage() {
       possession: p.possession || '',
       map_url: p.map_url || '',
       image_url: p.image_url || '',
+      images: Array.isArray(p.images) ? p.images.filter(Boolean) : [],
       amenities: Array.isArray(p.amenities) ? p.amenities.join(', ') : '',
       description: p.description || '',
     });
@@ -583,7 +691,7 @@ export default function AdminPage() {
             </button>
           </form>
 
-          <Link className="block text-center text-xs text-slate-400 hover:text-[#E5C76B] mt-6 underline" href="/">
+          <Link href="/" className="block text-center text-xs text-slate-400 hover:text-[#E5C76B] mt-6 underline">
             Back to Website
           </Link>
         </div>
@@ -599,15 +707,34 @@ export default function AdminPage() {
             <p className="text-lg font-semibold text-[#E5C76B]">Jaipur PrimeEstate Command Center</p>
             <p className="text-xs text-slate-400">{user.email}</p>
           </div>
-          <div className="flex items-center gap-3">
-            <Link className="inline-flex items-center gap-1.5 text-xs px-3 py-2 border border-white/15 rounded-lg text-slate-200 hover:border-[#D4AF37]/50 transition" href="/">
-              <ExternalLink className="w-3.5 h-3.5"/> Live Site
+          <div className="flex flex-wrap items-center gap-2.5">
+            <a
+              href="/sitemap.xml"
+              target="_blank"
+              rel="noreferrer"
+              className="text-xs px-3 py-2 border border-white/10 rounded-lg text-slate-300 hover:text-[#E5C76B] hover:border-[#D4AF37]/40 transition"
+            >
+              Sitemap
+            </a>
+            <a
+              href="/robots.txt"
+              target="_blank"
+              rel="noreferrer"
+              className="text-xs px-3 py-2 border border-white/10 rounded-lg text-slate-300 hover:text-[#E5C76B] hover:border-[#D4AF37]/40 transition"
+            >
+              Robots
+            </a>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-xs px-3 py-2 border border-white/15 rounded-lg text-slate-200 hover:border-[#D4AF37]/50 transition"
+            >
+              <ExternalLink className="w-3.5 h-3.5" /> Live Site
             </Link>
             <button
               onClick={handleLogout}
               className="inline-flex items-center gap-1.5 text-xs px-3.5 py-2 bg-[#D4AF37] text-[#07090D] font-semibold rounded-lg hover:bg-[#E5C76B] transition"
             >
-              <LogOut className="w-3.5 h-3.5"/> Logout
+              <LogOut className="w-3.5 h-3.5" /> Logout
             </button>
           </div>
         </div>
@@ -650,7 +777,7 @@ export default function AdminPage() {
                 : 'bg-white/[0.03] border border-white/10 text-slate-300 hover:text-white'
             }`}
           >
-            <Building2 className="w-4 h-4"/> Properties ({properties.length})
+            <Building2 className="w-4 h-4" /> Properties ({properties.length})
           </button>
           <button
             onClick={() => setTab('blogs')}
@@ -660,7 +787,7 @@ export default function AdminPage() {
                 : 'bg-white/[0.03] border border-white/10 text-slate-300 hover:text-white'
             }`}
           >
-            <FileText className="w-4 h-4"/> Blogs ({blogs.length})
+            <FileText className="w-4 h-4" /> Blogs ({blogs.length})
           </button>
           <button
             onClick={() => setTab('leads')}
@@ -670,7 +797,7 @@ export default function AdminPage() {
                 : 'bg-white/[0.03] border border-white/10 text-slate-300 hover:text-white'
             }`}
           >
-            <Users className="w-4 h-4"/> Leads ({leads.length})
+            <Users className="w-4 h-4" /> Leads ({leads.length})
           </button>
         </div>
 
@@ -679,11 +806,11 @@ export default function AdminPage() {
           <div className="space-y-8">
             <form
               onSubmit={handleSaveProperty}
-              className="rounded-2xl border border-white/10 bg-[#0D1117] p-6 space-y-4"
+              className="rounded-2xl border border-white/10 bg-[#0D1117] p-6 space-y-5"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-lg font-semibold text-white inline-flex items-center gap-2">
-                  <Plus className="w-4 h-4 text-[#D4AF37]"/>
+                  <Plus className="w-4 h-4 text-[#D4AF37]" />
                   {editingPropertyId ? 'Edit Property' : 'Add New Property'}
                 </h2>
                 <div className="flex items-center gap-3">
@@ -693,8 +820,8 @@ export default function AdminPage() {
                     onClick={handleGeneratePropertyCopy}
                     className="inline-flex items-center gap-1.5 text-xs bg-[#D4AF37]/15 border border-[#D4AF37]/50 text-[#E5C76B] px-4 py-2 rounded-xl font-semibold hover:bg-[#D4AF37]/25 transition disabled:opacity-60"
                   >
-                    <Sparkles className="w-3.5 h-3.5"/>
-                    {aiPropLoading ? 'Generating...' : 'Generate with AI'}
+                    <Sparkles className="w-3.5 h-3.5" />
+                    {aiPropLoading ? 'Generating...' : 'Generate Copy with AI'}
                   </button>
                   {editingPropertyId && (
                     <button
@@ -702,10 +829,11 @@ export default function AdminPage() {
                       onClick={() => {
                         setEditingPropertyId(null);
                         setPropForm(emptyProperty);
+                        setRenderResult(null);
                       }}
                       className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-white"
                     >
-                      <X className="w-3.5 h-3.5"/> Cancel
+                      <X className="w-3.5 h-3.5" /> Cancel
                     </button>
                   )}
                 </div>
@@ -798,7 +926,7 @@ export default function AdminPage() {
                   className={`${inputCls} flex-1 min-w-[240px]`}
                 />
                 <label className="inline-flex items-center gap-2 px-4 py-2.5 bg-white/[0.06] border border-white/15 text-slate-200 rounded-xl text-xs font-semibold cursor-pointer hover:border-[#D4AF37]/50 transition">
-                  <Upload className="w-4 h-4"/>
+                  <Upload className="w-4 h-4" />
                   {uploading ? 'Uploading...' : 'Upload Photo'}
                   <input
                     type="file"
@@ -810,6 +938,126 @@ export default function AdminPage() {
                 </label>
               </div>
 
+              {/* AI Plot-to-Home 3D Elevation Studio */}
+              <div className="rounded-2xl border border-sky-400/25 bg-sky-500/[0.04] p-4 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-300">
+                      <ImageIcon className="w-3.5 h-3.5" />
+                      AI Plot-to-Home 3D Elevation Studio
+                    </p>
+                    <p className="text-[11px] text-slate-400 mt-0.5">
+                      Generates a 16:9 villa/duplex concept saved straight into Supabase media/renders.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <select
+                    value={renderStyle}
+                    onChange={(e) => setRenderStyle(e.target.value)}
+                    className="px-3.5 py-2.5 rounded-xl bg-[#07090D] border border-white/10 text-xs text-white focus:outline-none focus:border-sky-400/60"
+                  >
+                    {ELEVATION_STYLES.map((styleOption) => (
+                      <option key={styleOption} value={styleOption}>
+                        {styleOption}
+                      </option>
+                    ))}
+                  </select>
+
+                  <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={useSourceImage}
+                      onChange={(e) => setUseSourceImage(e.target.checked)}
+                      className="accent-[#D4AF37]"
+                    />
+                    Transform current cover photo (when set)
+                  </label>
+
+                  <button
+                    type="button"
+                    disabled={rendering}
+                    onClick={handleRenderElevation}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-400 text-[#07090D] text-xs font-semibold hover:bg-sky-300 transition disabled:opacity-60 ml-auto"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    {rendering ? 'Rendering (~10-20s)...' : 'Render 3D Elevation'}
+                  </button>
+                </div>
+
+                {renderResult && (
+                  <div className="rounded-xl border border-white/10 bg-[#07090D] p-3.5 space-y-3">
+                    <img
+                      src={renderResult.publicUrl}
+                      alt="AI 3D elevation preview"
+                      className="w-full max-h-72 object-cover rounded-lg border border-white/10"
+                    />
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] text-slate-400">
+                        Model: {renderResult.model}
+                        {renderResult.usedReferenceImage ? ' · Photo-guided' : ' · Spec-guided'}
+                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={handleAddRenderToGallery}
+                          className="text-xs px-3 py-1.5 rounded-lg bg-[#D4AF37] text-[#07090D] font-semibold hover:bg-[#E5C76B] transition"
+                        >
+                          Add to Gallery
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleUseRenderAsCover}
+                          className="text-xs px-3 py-1.5 rounded-lg border border-[#D4AF37]/50 text-[#E5C76B] hover:bg-[#D4AF37]/15 transition"
+                        >
+                          Set as Cover
+                        </button>
+                        <a
+                          href={renderResult.publicUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          download
+                          className="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg border border-white/15 text-slate-200 hover:text-white"
+                        >
+                          <Download className="w-3.5 h-3.5" /> Open / Save
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {propForm.images.length > 0 && (
+                  <div className="space-y-2 pt-2 border-t border-white/10">
+                    <p className="text-[11px] uppercase tracking-wider text-slate-400">
+                      Attached Gallery &amp; 3D Renders ({propForm.images.length})
+                    </p>
+                    <div className="flex flex-wrap gap-2.5">
+                      {propForm.images.map((imgUrl, idx) => (
+                        <div
+                          key={imgUrl}
+                          className="relative group rounded-lg overflow-hidden border border-white/15"
+                        >
+                          <img
+                            src={imgUrl}
+                            alt={`Gallery ${idx + 1}`}
+                            className="w-24 h-16 object-cover"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveGalleryImage(imgUrl)}
+                            aria-label="Remove gallery image"
+                            className="absolute top-1 right-1 p-0.5 rounded bg-black/75 text-white hover:bg-rose-600 transition"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
               <input
                 placeholder="Amenities (comma-separated: Gated Entry, Park, Underground Electrification)"
                 value={propForm.amenities}
@@ -818,7 +1066,7 @@ export default function AdminPage() {
               />
               <textarea
                 rows={4}
-                placeholder="Property description & highlights (or click Generate with AI above)"
+                placeholder="Property description & highlights (or click Generate Copy with AI above)"
                 value={propForm.description}
                 onChange={(e) => setPropForm({ ...propForm, description: e.target.value })}
                 className={inputCls}
@@ -836,7 +1084,7 @@ export default function AdminPage() {
               <div className="rounded-2xl border border-[#D4AF37]/40 bg-[#D4AF37]/[0.06] p-5 space-y-4">
                 <div className="flex items-center justify-between">
                   <h3 className="text-sm font-semibold text-[#E5C76B] inline-flex items-center gap-2">
-                    <Sparkles className="w-4 h-4"/> AI Social Media Copy Kit
+                    <Sparkles className="w-4 h-4" /> AI Social Media Copy Kit
                   </h3>
                   <button
                     type="button"
@@ -867,7 +1115,7 @@ export default function AdminPage() {
                           onClick={() => handleCopyText('wa', socialKit.whatsapp_hinglish)}
                           className="inline-flex items-center gap-1 text-xs px-2 py-1 border border-white/15 rounded-lg text-slate-200"
                         >
-                          {copiedKey === 'wa' ? <Check className="w-3 h-3"/> : <Copy className="w-3 h-3"/>}
+                          {copiedKey === 'wa' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                           {copiedKey === 'wa' ? 'Copied' : 'Copy'}
                         </button>
                       </div>
@@ -883,7 +1131,7 @@ export default function AdminPage() {
                         onClick={() => handleCopyText('fb', socialKit.facebook_post)}
                         className="inline-flex items-center gap-1 text-xs px-2 py-1 border border-white/15 rounded-lg text-slate-200"
                       >
-                        {copiedKey === 'fb' ? <Check className="w-3 h-3"/> : <Copy className="w-3 h-3"/>}
+                        {copiedKey === 'fb' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                         {copiedKey === 'fb' ? 'Copied' : 'Copy'}
                       </button>
                     </div>
@@ -898,7 +1146,7 @@ export default function AdminPage() {
                         onClick={() => handleCopyText('ig', socialKit.instagram_caption)}
                         className="inline-flex items-center gap-1 text-xs px-2 py-1 border border-white/15 rounded-lg text-slate-200"
                       >
-                        {copiedKey === 'ig' ? <Check className="w-3 h-3"/> : <Copy className="w-3 h-3"/>}
+                        {copiedKey === 'ig' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                         {copiedKey === 'ig' ? 'Copied' : 'Copy'}
                       </button>
                     </div>
@@ -938,6 +1186,11 @@ export default function AdminPage() {
                       <p className="text-xs text-slate-400 truncate mt-0.5">{p.location}</p>
                       <p className="text-sm font-semibold text-[#E5C76B] mt-1.5">
                         {p.price || 'On Request'}
+                        {Array.isArray(p.images) && p.images.length > 0 && (
+                          <span className="text-[11px] font-normal text-sky-300 ml-2">
+                            +{p.images.length} gallery
+                          </span>
+                        )}
                       </p>
                     </div>
                   </div>
@@ -949,7 +1202,7 @@ export default function AdminPage() {
                       rel="noreferrer"
                       className="inline-flex items-center gap-1 text-xs bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 px-2.5 py-1.5 rounded-lg font-medium"
                     >
-                      <MessageCircle className="w-3.5 h-3.5"/> WhatsApp
+                      <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
                     </a>
                     <a
                       href={getFacebookShareUrl(p)}
@@ -957,8 +1210,14 @@ export default function AdminPage() {
                       rel="noreferrer"
                       className="inline-flex items-center gap-1 text-xs bg-sky-500/15 border border-sky-400/30 text-sky-300 px-2.5 py-1.5 rounded-lg font-medium"
                     >
-                      <Share2 className="w-3.5 h-3.5"/> Facebook
+                      <Share2 className="w-3.5 h-3.5" /> Facebook
                     </a>
+                    <Link
+                      href={`/property/${p.slug}`}
+                      className="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 border border-white/15 rounded-lg text-slate-300 hover:text-[#E5C76B]"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" /> Open
+                    </Link>
                     <button
                       onClick={() => handleTogglePropertyStatus(p)}
                       className="text-xs px-2.5 py-1.5 border border-white/15 rounded-lg text-slate-300 hover:text-white"
@@ -969,13 +1228,13 @@ export default function AdminPage() {
                       onClick={() => handleEditProperty(p)}
                       className="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 border border-white/15 rounded-lg text-slate-300 hover:text-white"
                     >
-                      <Edit3 className="w-3.5 h-3.5"/> Edit
+                      <Edit3 className="w-3.5 h-3.5" /> Edit
                     </button>
                     <button
                       onClick={() => handleDeleteProperty(p.id)}
                       className="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 text-rose-300 border border-rose-400/30 rounded-lg ml-auto hover:bg-rose-500/10"
                     >
-                      <Trash2 className="w-3.5 h-3.5"/>
+                      <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
@@ -993,7 +1252,7 @@ export default function AdminPage() {
             >
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-semibold text-white inline-flex items-center gap-2">
-                  <Plus className="w-4 h-4 text-[#D4AF37]"/>
+                  <Plus className="w-4 h-4 text-[#D4AF37]" />
                   {editingBlogId ? 'Edit Article' : 'Publish Blog / Market Guide'}
                 </h2>
                 {editingBlogId && (
@@ -1005,7 +1264,7 @@ export default function AdminPage() {
                     }}
                     className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-white"
                   >
-                    <X className="w-3.5 h-3.5"/> Cancel
+                    <X className="w-3.5 h-3.5" /> Cancel
                   </button>
                 )}
               </div>
@@ -1023,7 +1282,7 @@ export default function AdminPage() {
                   onClick={handleGenerateBlogDraft}
                   className="inline-flex items-center gap-1.5 bg-[#D4AF37] text-[#07090D] px-4 py-2 rounded-xl text-xs font-semibold hover:bg-[#E5C76B] transition disabled:opacity-60"
                 >
-                  <Sparkles className="w-3.5 h-3.5"/>
+                  <Sparkles className="w-3.5 h-3.5" />
                   {aiBlogLoading ? 'Drafting...' : 'Draft Blog with AI'}
                 </button>
               </div>
@@ -1072,7 +1331,7 @@ export default function AdminPage() {
                   className={`${inputCls} flex-1 min-w-[240px]`}
                 />
                 <label className="inline-flex items-center gap-2 px-4 py-2.5 bg-white/[0.06] border border-white/15 text-slate-200 rounded-xl text-xs font-semibold cursor-pointer">
-                  <Upload className="w-4 h-4"/>
+                  <Upload className="w-4 h-4" />
                   {uploading ? 'Uploading...' : 'Upload Cover'}
                   <input
                     type="file"
@@ -1126,20 +1385,23 @@ export default function AdminPage() {
                     <p className="text-xs text-slate-400 truncate">{b.excerpt}</p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Link className="inline-flex items-center gap-1 text-xs px-3 py-1.5 border border-white/15 rounded-lg text-slate-300 hover:text-[#E5C76B]" href={`/blog/${b.slug}`}>
-                      <ExternalLink className="w-3.5 h-3.5"/> View
+                    <Link
+                      href={`/blog/${b.slug}`}
+                      className="inline-flex items-center gap-1 text-xs px-3 py-1.5 border border-white/15 rounded-lg text-slate-300 hover:text-[#E5C76B]"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" /> View
                     </Link>
                     <button
                       onClick={() => handleEditBlog(b)}
                       className="inline-flex items-center gap-1 text-xs px-3 py-1.5 border border-white/15 rounded-lg text-slate-300 hover:text-white"
                     >
-                      <Edit3 className="w-3.5 h-3.5"/> Edit
+                      <Edit3 className="w-3.5 h-3.5" /> Edit
                     </button>
                     <button
                       onClick={() => handleDeleteBlog(b.id)}
                       className="inline-flex items-center gap-1 text-xs px-3 py-1.5 text-rose-300 border border-rose-400/30 rounded-lg hover:bg-rose-500/10"
                     >
-                      <Trash2 className="w-3.5 h-3.5"/>
+                      <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
@@ -1153,7 +1415,7 @@ export default function AdminPage() {
           <div className="rounded-2xl border border-white/10 bg-[#0D1117] overflow-hidden">
             {leads.length === 0 ? (
               <p className="p-10 text-center text-sm text-slate-400">
-                No website leads captured yet. Enquiries submitted on the homepage or plot pages appear here live.
+                No website leads captured yet. Enquiries submitted on the homepage, AI Advisor, or plot pages appear here live.
               </p>
             ) : (
               <div className="overflow-x-auto">
@@ -1185,13 +1447,13 @@ export default function AdminPage() {
                             rel="noreferrer"
                             className="inline-flex items-center gap-1 text-xs bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 px-2.5 py-1.5 rounded-lg font-medium"
                           >
-                            <MessageCircle className="w-3.5 h-3.5"/> Reply
+                            <MessageCircle className="w-3.5 h-3.5" /> Reply
                           </a>
                           <button
                             onClick={() => handleDeleteLead(l.id)}
                             className="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 text-rose-300 border border-rose-400/30 rounded-lg"
                           >
-                            <Trash2 className="w-3.5 h-3.5"/>
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </td>
                       </tr>
