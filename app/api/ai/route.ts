@@ -21,12 +21,24 @@ interface PropertySummary {
   description: string | null;
 }
 
+interface ChatTurn {
+  role: 'user' | 'assistant';
+  text: string;
+}
+
+interface AdvisorQualification {
+  budget: string | null;
+  corridor: string | null;
+  timeline: string | null;
+  visit_slot: string | null;
+}
+
 function slugify(value: string) {
   return value
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
+    .replace(/^-|-\$/g, '');
 }
 
 function cleanJsonText(raw: string) {
@@ -38,9 +50,18 @@ function cleanJsonText(raw: string) {
     .trim();
 }
 
+function cleanStr(val: unknown): string | null {
+  if (typeof val !== 'string') return null;
+  const trimmed = val.trim();
+  if (!trimmed || trimmed.toLowerCase() === 'null' || trimmed.toLowerCase() === 'none') {
+    return null;
+  }
+  return trimmed.slice(0, 120);
+}
+
 async function callGeminiJson(prompt: string, apiKey: string) {
   const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const endpoint = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){encodeURIComponent(model)}:generateContent`;
 
   const response = await fetch(endpoint, {
     method: 'POST',
@@ -122,46 +143,123 @@ function keywordFallback(query: string, properties: PropertySummary[]) {
   };
 }
 
-function advisorFallback(message: string, properties: PropertySummary[]) {
+function extractQualFallback(message: string, prev: AdvisorQualification): AdvisorQualification {
+  const q = message.toLowerCase();
+
+  let budget = prev.budget;
+  const budgetMatch = message.match(
+    /(?:under|upto|up to|budget|around|approx|rs\.?|₹)?\s*(\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?\s*(?:lakh|lakhs|lac|lacs|cr|crore|crores|k))/i
+  );
+  if (budgetMatch && budgetMatch[1]) {
+    budget = budgetMatch[1].trim();
+  }
+
+  let corridor = prev.corridor;
+  const corridors = [
+    { key: 'tonk road', label: 'Tonk Road' },
+    { key: 'ajmer road', label: 'Ajmer Road' },
+    { key: 'mahindra sez', label: 'Mahindra SEZ' },
+    { key: 'ring road', label: 'Ring Road' },
+    { key: 'kota highway', label: 'Kota Highway' },
+    { key: 'bhilwara highway', label: 'Bhilwara Highway' },
+    { key: 'sirsi road', label: 'Sirsi Road' },
+    { key: 'sikar road', label: 'Sikar Road' },
+    { key: 'pratap nagar', label: 'Pratap Nagar' },
+    { key: 'jagatpura', label: 'Jagatpura' },
+    { key: 'vaishali', label: 'Vaishali Nagar' },
+  ];
+  for (const c of corridors) {
+    if (q.includes(c.key)) {
+      corridor = c.label;
+      break;
+    }
+  }
+
+  let timeline = prev.timeline;
+  if (q.includes('immediate') || q.includes('urgent') || q.includes('abhi') || q.includes('jaldi')) {
+    timeline = 'Immediate';
+  } else if (q.includes('this month') || q.includes('is mahine')) {
+    timeline = 'This Month';
+  } else if (q.includes('next month') || q.includes('agle mahine')) {
+    timeline = 'Next Month';
+  } else {
+    const timeMatch = message.match(/(\d+\s*(?:month|months|week|weeks|mahine|din|year|years))/i);
+    if (timeMatch && timeMatch[1]) {
+      timeline = timeMatch[1].trim();
+    }
+  }
+
+  let visitSlot = prev.visit_slot;
+  const visitMatch = message.match(
+    /(sunday|saturday|monday|tuesday|wednesday|thursday|friday|tomorrow|weekend|today|aaj|kal|morning|evening|afternoon)/i
+  );
+  if (visitMatch && (q.includes('visit') || q.includes('site') || q.includes('dekhna') || q.includes('milna') || q.includes('call'))) {
+    visitSlot = visitMatch[1].trim();
+  } else if (q.includes('site visit') || q.includes('visit karna') || q.includes('call back') || q.includes('callback')) {
+    visitSlot = prev.visit_slot || 'Flexible (confirm on call)';
+  }
+
+  return { budget, corridor, timeline, visit_slot: visitSlot };
+}
+
+function advisorFallback(
+  message: string,
+  properties: PropertySummary[],
+  prevQual: AdvisorQualification
+) {
   const q = message.toLowerCase();
   const is90b = q.includes('90b') || q.includes('90-b') || q.includes('90a');
   const isRera = q.includes('rera');
   const isLoan = q.includes('loan') || q.includes('emi') || q.includes('bank');
 
+  const qualification = extractQualFallback(message, prevQual);
   const kw = keywordFallback(message, properties);
   const suggestedIds = kw.matches.slice(0, 3).map((m) => m.id);
+  const readyForHandoff = Boolean(
+    qualification.visit_slot ||
+      (qualification.budget && qualification.corridor && qualification.timeline)
+  );
 
   if (is90b) {
     return {
       reply:
-        '90B / 90A conversion refers to legally converting agricultural land for non-agricultural (residential/commercial) use in Rajasthan before layout approval and patta issuance. Before booking any plot, always ask for the approved layout map, JDA patta / conversion order, and title chain—or message Mr. Kedar Kholiya on WhatsApp (+91 7054133390) to review documents during a site visit.',
+        '90B / 90A conversion refers to legally converting agricultural land for non-agricultural use in Rajasthan before layout approval and patta issuance. Always check the approved layout map, JDA patta/conversion order, and title chain—or tap below to send your requirement on WhatsApp (+91 7054133390) for a document walkthrough.',
       suggestedIds: [],
+      qualification,
+      readyForHandoff,
       poweredBy: 'assistant' as const,
     };
   }
   if (isRera) {
     return {
       reply:
-        'You can verify any Rajasthan township project directly on the official RERA Rajasthan portal using the project registration number or promoter name. Check project approval dates, layout map, and completion timeline. Share any listing name with us on WhatsApp (+91 7054133390) and we will share available verification docs.',
-      suggestedIds: suggestedIds,
+        'Verify any Rajasthan township directly on the official RERA Rajasthan portal using its registration number or promoter name. Check approval dates, layout map, and completion timeline. Share your preferred plot below to get verified docs on WhatsApp (+91 7054133390).',
+      suggestedIds,
+      qualification,
+      readyForHandoff,
       poweredBy: 'assistant' as const,
     };
   }
   if (isLoan) {
     return {
       reply:
-        'For JDA-approved residential plots, banks and HFCs typically finance roughly 60%–75% of the agreement value depending on applicant eligibility and bank valuation (verify current terms directly with your lender). Common documents include KYC, income proof/ITR, JDA patta, approved map, and chain of title. Try the interactive EMI & Stamp Duty Calculator on this page for an indicative estimate.',
-      suggestedIds: suggestedIds,
+        'For JDA-approved residential plots, banks and HFCs generally finance roughly 60%–75% of agreement value depending on eligibility and valuation (confirm current terms directly with your lender). Keep KYC, income proof/ITR, JDA patta, approved map, and title chain handy. Share your budget and corridor so we can shortlist loan-friendly options.',
+      suggestedIds,
+      qualification,
+      readyForHandoff,
       poweredBy: 'assistant' as const,
     };
   }
 
   return {
-    reply:
-      suggestedIds.length > 0
-        ? `I found ${suggestedIds.length} active listing${suggestedIds.length === 1 ? '' : 's'} related to your query below. Click any card for full specs, or WhatsApp +91 7054133390 to check current availability and book a direct site visit with Mr. Kedar Kholiya.`
-        : 'I can help you explore active JDA & RERA approved plots across Jaipur, explain 90B/RERA verification, or estimate plot loan costs. Tell me your preferred corridor (e.g., Tonk Road, Ajmer Road, Ring Road) and rough budget—or connect directly on WhatsApp (+91 7054133390).',
+    reply: readyForHandoff
+      ? 'Great—I have captured your requirement below! Enter your name and phone to save it directly for Mr. Kedar Kholiya, then tap the WhatsApp button to send your pre-filled summary in one click.'
+      : suggestedIds.length > 0
+        ? `I found ${suggestedIds.length} active listing${suggestedIds.length === 1 ? '' : 's'} matching your query below. Share your approx budget, preferred corridor, and timeline so I can prepare your site-visit summary.`
+        : 'I can help you shortlist verified JDA & RERA approved plots in Jaipur. Tell me your approx budget, preferred corridor (Tonk Road, Ajmer Road, Ring Road, Kota/Bhilwara Highway), and buying timeline—or ask any 90B/RERA/loan question.',
     suggestedIds,
+    qualification,
+    readyForHandoff,
     poweredBy: 'assistant' as const,
   };
 }
@@ -287,12 +385,30 @@ Rules:
       }
     }
 
-    // 2. PUBLIC: 24/7 Hinglish AI Property & JDA/RERA Concierge
+    // 2. PUBLIC: 24/7 Hinglish AI Property Qualifier & Concierge (Zero Meta API)
     if (mode === 'advisor_chat') {
       const message = String(body?.message || '').trim().slice(0, 500);
       if (!message) {
         return NextResponse.json({ error: 'Message is required.' }, { status: 400 });
       }
+
+      const rawHistory = Array.isArray(body?.history) ? body.history : [];
+      const history: ChatTurn[] = rawHistory
+        .slice(-6)
+        .filter((h: unknown): h is { role: unknown; text: unknown } => Boolean(h && typeof h === 'object'))
+        .map((h: { role: unknown; text: unknown }): ChatTurn => ({
+          role: h.role === 'assistant' ? 'assistant' : 'user',
+          text: String(h.text || '').slice(0, 350),
+        }))
+        .filter((h: ChatTurn) => h.text.length > 0);
+
+      const rawQual = body?.qualification && typeof body.qualification === 'object' ? body.qualification : {};
+      const prevQual: AdvisorQualification = {
+        budget: cleanStr((rawQual as Record<string, unknown>).budget),
+        corridor: cleanStr((rawQual as Record<string, unknown>).corridor),
+        timeline: cleanStr((rawQual as Record<string, unknown>).timeline),
+        visit_slot: cleanStr((rawQual as Record<string, unknown>).visit_slot),
+      };
 
       const { data: properties } = await supabase
         .from('properties')
@@ -303,7 +419,7 @@ Rules:
       const list = (properties || []) as PropertySummary[];
 
       if (!apiKey) {
-        return NextResponse.json(advisorFallback(message, list));
+        return NextResponse.json(advisorFallback(message, list, prevQual));
       }
 
       try {
@@ -319,24 +435,34 @@ Rules:
           possession: p.possession,
         }));
 
-        const prompt = `You are the 24/7 AI Property Advisor for Jaipur PrimeEstate (managed by Mr. Kedar Kholiya, Call/WhatsApp: +91 7054133390).
+        const prompt = `You are the 24/7 Website AI Advisor for Jaipur PrimeEstate (managed by Mr. Kedar Kholiya, Call/WhatsApp: +91 7054133390).
 Respond concisely in the SAME language style as the user (English, Hindi in Roman script / Hinglish, or mixed).
-Keep replies helpful, transparent, and under 110 words.
+Keep replies helpful, natural, and under 95 words.
+
+Already captured buyer requirement: ${JSON.stringify(prevQual)}
+Recent conversation: ${JSON.stringify(history)}
+Latest buyer message: "${message}"
 
 Live properties JSON:
 ${JSON.stringify(compactList)}
 
-User message: "${message}"
-
-Rules:
-- Only cite properties, prices, and RERA numbers explicitly present in the JSON above.
-- Never promise guaranteed ROI or legal advice; advise confirming documents/rates with official JDA/RERA records and Mr. Kedar Kholiya.
-- Gently invite the buyer to book a site visit or message +91 7054133390 when ready.
+Goals:
+1. Answer any question about plots, JDA/RERA verification, 90B conversion, or plot loans using ONLY facts from the JSON above. Never invent prices, RERA numbers, distances, or guaranteed ROI.
+2. Extract or update these 4 fields if mentioned in the conversation: budget, corridor, timeline, visit_slot (keep null if not yet stated).
+3. Gently ask for 1-2 missing details among Budget, Preferred Corridor (e.g., Tonk Road, Ajmer Road/SEZ, Ring Road, Kota/Bhilwara Highway), and Buying Timeline without sounding robotic.
+4. Set "readyForHandoff": true if the buyer asks for a site visit/call/WhatsApp OR when at least budget and corridor are known. Mention briefly that they can save their contact below and send the pre-filled summary straight to Mr. Kedar Kholiya on WhatsApp.
 
 Return ONLY valid JSON:
 {
-  "reply": "Direct, practical answer in 2-4 sentences",
-  "suggestedIds": [1, 2]
+  "reply": "Direct, helpful answer in 2-4 concise sentences",
+  "suggestedIds": [1, 2],
+  "qualification": {
+    "budget": "string or null",
+    "corridor": "string or null",
+    "timeline": "string or null",
+    "visit_slot": "string or null"
+  },
+  "readyForHandoff": false
 }`;
 
         const parsed = await callGeminiJson(prompt, apiKey);
@@ -347,13 +473,29 @@ Return ONLY valid JSON:
               .slice(0, 3)
           : [];
 
+        const qObj = parsed?.qualification && typeof parsed.qualification === 'object' ? parsed.qualification : {};
+        const qualification: AdvisorQualification = {
+          budget: cleanStr(qObj.budget) || prevQual.budget,
+          corridor: cleanStr(qObj.corridor) || prevQual.corridor,
+          timeline: cleanStr(qObj.timeline) || prevQual.timeline,
+          visit_slot: cleanStr(qObj.visit_slot) || prevQual.visit_slot,
+        };
+
+        const readyForHandoff = Boolean(
+          parsed?.readyForHandoff ||
+            qualification.visit_slot ||
+            (qualification.budget && qualification.corridor)
+        );
+
         return NextResponse.json({
           reply: String(parsed?.reply || 'Happy to help! Reach us on +91 7054133390 for site visits.'),
           suggestedIds,
+          qualification,
+          readyForHandoff,
           poweredBy: 'ai',
         });
       } catch {
-        return NextResponse.json(advisorFallback(message, list));
+        return NextResponse.json(advisorFallback(message, list, prevQual));
       }
     }
 
@@ -397,15 +539,16 @@ Return ONLY valid JSON:
 }`;
 
         const parsed = await callGeminiJson(prompt, apiKey);
-        const concepts = Array.isArray(parsed?.concepts) && parsed.concepts.length > 0
-          ? parsed.concepts.slice(0, 3).map((c: Record<string, unknown>) => ({
-              title: String(c.title || 'Home Concept'),
-              style: String(c.style || 'Modern Residential'),
-              layout: String(c.layout || ''),
-              vastu_note: String(c.vastu_note || ''),
-              ideal_for: String(c.ideal_for || ''),
-            }))
-          : plotConceptFallback(plotSize, roadWidth, location);
+        const concepts =
+          Array.isArray(parsed?.concepts) && parsed.concepts.length > 0
+            ? parsed.concepts.slice(0, 3).map((c: Record<string, unknown>) => ({
+                title: String(c.title || 'Home Concept'),
+                style: String(c.style || 'Modern Residential'),
+                layout: String(c.layout || ''),
+                vastu_note: String(c.vastu_note || ''),
+                ideal_for: String(c.ideal_for || ''),
+              }))
+            : plotConceptFallback(plotSize, roadWidth, location);
 
         return NextResponse.json({ concepts, poweredBy: 'ai' });
       } catch {
