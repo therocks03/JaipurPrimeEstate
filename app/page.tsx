@@ -1,3 +1,4 @@
+import CorridorStrip from '@/components/CorridorStrip';
 import { Suspense } from 'react';
 import Link from 'next/link';
 import {
@@ -286,6 +287,7 @@ export default function HomePage() {
       </section>
 
       {/* Minimal Architectural Footer */}
+      <CorridorStrip />
       <footer className="border-t border-white/10 bg-[#050608] py-12 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div>
