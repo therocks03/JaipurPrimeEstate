@@ -10,39 +10,39 @@ export default function Navbar() {
     'https://wa.me/917054133390?text=Hi%20Jaipur%20PrimeEstate%2C%20I%20am%20interested%20in%20JDA%20approved%20plots%20in%20Jaipur.';
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/10 bg-[#07090D]/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-stone-200 bg-[#FAF8F4]/90 backdrop-blur-xl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <Link className="flex items-center gap-2.5 group" href="/">
           <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#E5C76B] to-[#9E7B23] text-[#07090D] font-bold text-xs flex items-center justify-center tracking-tighter shadow-lg shadow-[#D4AF37]/20">
             JP
           </span>
           <div className="leading-none">
-            <span className="block text-sm sm:text-base font-semibold tracking-tight text-white group-hover:text-[#E5C76B] transition">
+            <span className="block text-sm sm:text-base font-semibold tracking-tight text-slate-900 group-hover:text-[#8C6812] transition">
               Jaipur PrimeEstate
             </span>
-            <span className="block text-[10px] uppercase tracking-[0.22em] text-[#D4AF37]/80 mt-0.5">
+            <span className="block text-[10px] uppercase tracking-[0.22em] text-[#9A7418]/80 mt-0.5">
               JDA &amp; RERA Verified
             </span>
           </div>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-7 text-sm text-slate-300">
-          <Link className="hover:text-white transition" href="/#properties">
+        <nav className="hidden md:flex items-center gap-7 text-sm text-slate-700">
+          <Link className="hover:text-slate-900 transition" href="/#properties">
             Inventory
           </Link>
-          <Link className="hover:text-white transition" href="/#advisor">
+          <Link className="hover:text-slate-900 transition" href="/#advisor">
             AI Advisor
           </Link>
-          <Link className="hover:text-white transition" href="/#calculator">
+          <Link className="hover:text-slate-900 transition" href="/#calculator">
             Calculator
           </Link>
-          <Link className="hover:text-white transition" href="/#insights">
+          <Link className="hover:text-slate-900 transition" href="/#insights">
             Insights
           </Link>
         </nav>
 
         <div className="hidden md:flex items-center gap-3">
-          <Link className="text-xs font-medium px-3 py-1.5 rounded-lg border border-white/15 text-slate-300 hover:border-[#D4AF37]/60 hover:text-[#E5C76B] transition" href="/admin">
+          <Link className="text-xs font-medium px-3 py-1.5 rounded-lg border border-stone-300 text-slate-700 hover:border-[#D4AF37]/60 hover:text-[#8C6812] transition" href="/admin">
             Admin
           </Link>
           <a
@@ -60,27 +60,27 @@ export default function Navbar() {
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-label="Toggle menu"
-          className="md:hidden p-2 rounded-lg border border-white/10 text-slate-200"
+          className="md:hidden p-2 rounded-lg border border-stone-200 text-slate-800"
         >
           {open ? <X className="w-5 h-5"/> : <Menu className="w-5 h-5"/>}
         </button>
       </div>
 
       {open && (
-        <div className="md:hidden border-t border-white/10 bg-[#07090D]/95 px-4 py-4 space-y-3 text-sm">
-          <Link onClick={() => setOpen(false)} href="/#properties" className="block text-slate-200 py-1">
+        <div className="md:hidden border-t border-stone-200 bg-[#FAF8F4]/95 px-4 py-4 space-y-3 text-sm">
+          <Link onClick={() => setOpen(false)} href="/#properties" className="block text-slate-800 py-1">
             Inventory
           </Link>
-          <Link onClick={() => setOpen(false)} href="/#advisor" className="block text-slate-200 py-1">
+          <Link onClick={() => setOpen(false)} href="/#advisor" className="block text-slate-800 py-1">
             AI Advisor
           </Link>
-          <Link onClick={() => setOpen(false)} href="/#calculator" className="block text-slate-200 py-1">
+          <Link onClick={() => setOpen(false)} href="/#calculator" className="block text-slate-800 py-1">
             Calculator
           </Link>
-          <Link onClick={() => setOpen(false)} href="/#insights" className="block text-slate-200 py-1">
+          <Link onClick={() => setOpen(false)} href="/#insights" className="block text-slate-800 py-1">
             Insights
           </Link>
-          <Link onClick={() => setOpen(false)} href="/admin" className="block text-[#E5C76B] py-1">
+          <Link onClick={() => setOpen(false)} href="/admin" className="block text-[#8C6812] py-1">
             Admin Console
           </Link>
           <a

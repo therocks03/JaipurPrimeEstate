@@ -61,13 +61,13 @@ async function LiveDataSections() {
       <SmartPropertySearch initialProperties={safeProperties}/>
 
       {/* Growth Corridors Overview */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 border-t border-white/10">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 border-t border-stone-200">
         <div className="mb-8">
-          <p className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.2em] text-[#D4AF37] font-semibold">
+          <p className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.2em] text-[#9A7418] font-semibold">
             <Compass className="w-3.5 h-3.5"/>
             Jaipur Land Intelligence
           </p>
-          <h2 className="text-3xl font-semibold tracking-tight text-white mt-2">
+          <h2 className="text-3xl font-semibold tracking-tight text-slate-900 mt-2">
             High-Intent Growth Corridors
           </h2>
         </div>
@@ -76,11 +76,11 @@ async function LiveDataSections() {
           {CORRIDORS.map((c) => (
             <div
               key={c.name}
-              className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 hover:border-[#D4AF37]/40 transition"
+              className="rounded-2xl border border-stone-200 bg-[#F7F4EE] p-5 hover:border-[#D4AF37]/40 transition"
             >
-              <Layers className="w-5 h-5 text-[#D4AF37] mb-3"/>
-              <h3 className="text-sm font-semibold text-white">{c.name}</h3>
-              <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">{c.focus}</p>
+              <Layers className="w-5 h-5 text-[#9A7418] mb-3"/>
+              <h3 className="text-sm font-semibold text-slate-900">{c.name}</h3>
+              <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{c.focus}</p>
             </div>
           ))}
         </div>
@@ -98,21 +98,21 @@ async function LiveDataSections() {
       />
 
       {/* Live Market Insights / Blogs */}
-      <section id="insights" className="max-w-7xl mx-auto px-4 sm:px-6 py-20 border-t border-white/10">
+      <section id="insights" className="max-w-7xl mx-auto px-4 sm:px-6 py-20 border-t border-stone-200">
         <div className="mb-8">
-          <p className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.2em] text-[#D4AF37] font-semibold">
+          <p className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.2em] text-[#9A7418] font-semibold">
             <BookOpen className="w-3.5 h-3.5"/>
             Market Intelligence
           </p>
-          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white mt-2">
+          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 mt-2">
             Jaipur Real Estate News &amp; Guides
           </h2>
         </div>
 
         {safeBlogs.length === 0 ? (
-          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-10 text-center text-sm text-slate-400">
+          <div className="rounded-2xl border border-stone-200 bg-[#F7F4EE] p-10 text-center text-sm text-slate-600">
             No published insights yet. Draft your first article with AI inside{' '}
-            <Link className="text-[#E5C76B] underline" href="/admin">
+            <Link className="text-[#8C6812] underline" href="/admin">
               /admin
             </Link>
             .
@@ -120,7 +120,7 @@ async function LiveDataSections() {
         ) : (
           <div className="grid md:grid-cols-3 gap-6">
             {safeBlogs.map((b) => (
-              <Link className="group rounded-2xl border border-white/10 bg-[#0D1117] overflow-hidden hover:border-[#D4AF37]/40 transition flex flex-col" href={`/blog/${b.slug}`} key={b.id}>
+              <Link className="group rounded-2xl border border-stone-200 bg-white overflow-hidden hover:border-[#D4AF37]/40 transition flex flex-col" href={`/blog/${b.slug}`} key={b.id}>
                 {b.img && (
                   <div className="h-44 overflow-hidden bg-[#131922]">
                     <img
@@ -131,18 +131,18 @@ async function LiveDataSections() {
                   </div>
                 )}
                 <div className="p-5 flex-1 flex flex-col">
-                  <span className="text-[10px] uppercase tracking-widest font-semibold text-[#D4AF37]">
+                  <span className="text-[10px] uppercase tracking-widest font-semibold text-[#9A7418]">
                     {b.category || 'Market Guide'}
                   </span>
-                  <h3 className="text-base font-semibold text-white group-hover:text-[#E5C76B] transition mt-2">
+                  <h3 className="text-base font-semibold text-slate-900 group-hover:text-[#8C6812] transition mt-2">
                     {b.title}
                   </h3>
-                  <p className="text-xs text-slate-400 mt-2 line-clamp-3 leading-relaxed flex-1">
+                  <p className="text-xs text-slate-600 mt-2 line-clamp-3 leading-relaxed flex-1">
                     {b.excerpt}
                   </p>
-                  <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-500">
+                  <div className="mt-4 pt-3 border-t border-stone-200 flex items-center justify-between text-[11px] text-slate-500">
                     <span>{b.date_label || b.read_time || 'Guide'}</span>
-                    <span className="inline-flex items-center gap-1 text-[#E5C76B]">
+                    <span className="inline-flex items-center gap-1 text-[#8C6812]">
                       Read <ArrowRight className="w-3 h-3"/>
                     </span>
                   </div>
@@ -161,7 +161,7 @@ function LiveSectionFallback() {
     <section id="properties" className="max-w-7xl mx-auto px-4 sm:px-6 py-20">
       <div className="grid md:grid-cols-3 gap-6">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="h-80 rounded-2xl border border-white/10 bg-white/[0.02] animate-pulse" />
+          <div key={i} className="h-80 rounded-2xl border border-stone-200 bg-[#F7F4EE] animate-pulse" />
         ))}
       </div>
     </section>
@@ -170,12 +170,12 @@ function LiveSectionFallback() {
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-[#07090D] text-slate-100">
+    <div className="min-h-screen bg-[#FAF8F4] text-slate-900">
       <Navbar/>
 
       {/* Futuristic Obsidian Architectural Hero */}
       <section
-        className="relative overflow-hidden border-b border-white/10"
+        className="relative overflow-hidden border-b border-stone-200"
         style={{
           backgroundImage:
             'radial-gradient(circle at 70% 20%, rgba(212,175,55,0.16), transparent 42%), radial-gradient(circle at 18% 70%, rgba(56,189,248,0.10), transparent 40%), linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)',
@@ -184,12 +184,12 @@ export default function HomePage() {
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-20 sm:py-28 grid lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-7 space-y-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3.5 py-1.5 text-[11px] uppercase tracking-[0.2em] font-semibold text-[#E5C76B]">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3.5 py-1.5 text-[11px] uppercase tracking-[0.2em] font-semibold text-[#8C6812]">
               <Sparkles className="w-3.5 h-3.5"/>
               AI-Powered Real Estate · Jaipur
             </span>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.08] text-white">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.08] text-slate-900">
               Precision-Verified{' '}
               <span className="bg-gradient-to-r from-[#F5E199] via-[#D4AF37] to-[#B68D24] bg-clip-text text-transparent">
                 JDA &amp; RERA Plots
@@ -197,7 +197,7 @@ export default function HomePage() {
               Across Jaipur.
             </h1>
 
-            <p className="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
+            <p className="text-base sm:text-lg text-slate-700 max-w-2xl leading-relaxed">
               Search live township inventory in English or Hinglish, model registry day cash in seconds,
               visualize home designs for empty land, and book direct site visits with Mr. Kedar Kholiya.
             </p>
@@ -211,7 +211,7 @@ export default function HomePage() {
               </a>
               <a
                 href="#advisor"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl border border-white/15 bg-white/[0.04] text-white font-semibold text-sm hover:border-[#D4AF37]/50 hover:text-[#E5C76B] transition"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl border border-stone-300 bg-[#F1EDE4] text-slate-900 font-semibold text-sm hover:border-[#D4AF37]/50 hover:text-[#8C6812] transition"
               >
                 Ask AI Advisor
               </a>
@@ -219,35 +219,35 @@ export default function HomePage() {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="rounded-3xl border border-white/15 bg-[#0D1117]/80 backdrop-blur-xl p-6 space-y-5 shadow-2xl shadow-black/60">
-              <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                <span className="text-xs uppercase tracking-[0.2em] text-slate-400">Platform Stack</span>
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300">
+            <div className="rounded-3xl border border-stone-300 bg-white/80 backdrop-blur-xl p-6 space-y-5 shadow-2xl shadow-stone-300/60">
+              <div className="flex items-center justify-between border-b border-stone-200 pb-4">
+                <span className="text-xs uppercase tracking-[0.2em] text-slate-600">Platform Stack</span>
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   Live Inventory
                 </span>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-4">
-                  <ShieldCheck className="w-5 h-5 text-emerald-400 mb-2"/>
-                  <p className="text-sm font-semibold text-white">Document First</p>
-                  <p className="text-[11px] text-slate-400 mt-1">JDA patta &amp; RERA verification workflows</p>
+                <div className="rounded-2xl bg-[#F4F0E8] border border-stone-200 p-4">
+                  <ShieldCheck className="w-5 h-5 text-emerald-700 mb-2"/>
+                  <p className="text-sm font-semibold text-slate-900">Document First</p>
+                  <p className="text-[11px] text-slate-600 mt-1">JDA patta &amp; RERA verification workflows</p>
                 </div>
-                <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-4">
-                  <Sparkles className="w-5 h-5 text-[#D4AF37] mb-2"/>
-                  <p className="text-sm font-semibold text-white">AI Discovery</p>
-                  <p className="text-[11px] text-slate-400 mt-1">English &amp; Hinglish plot matching</p>
+                <div className="rounded-2xl bg-[#F4F0E8] border border-stone-200 p-4">
+                  <Sparkles className="w-5 h-5 text-[#9A7418] mb-2"/>
+                  <p className="text-sm font-semibold text-slate-900">AI Discovery</p>
+                  <p className="text-[11px] text-slate-600 mt-1">English &amp; Hinglish plot matching</p>
                 </div>
-                <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-4">
-                  <Compass className="w-5 h-5 text-sky-400 mb-2"/>
-                  <p className="text-sm font-semibold text-white">Plot-to-Home</p>
-                  <p className="text-[11px] text-slate-400 mt-1">3 tailored build concepts per listing</p>
+                <div className="rounded-2xl bg-[#F4F0E8] border border-stone-200 p-4">
+                  <Compass className="w-5 h-5 text-sky-700 mb-2"/>
+                  <p className="text-sm font-semibold text-slate-900">Plot-to-Home</p>
+                  <p className="text-[11px] text-slate-600 mt-1">3 tailored build concepts per listing</p>
                 </div>
-                <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-4">
-                  <Phone className="w-5 h-5 text-[#E5C76B] mb-2"/>
-                  <p className="text-sm font-semibold text-white">Direct Visits</p>
-                  <p className="text-[11px] text-slate-400 mt-1">+91 7054133390 direct coordination</p>
+                <div className="rounded-2xl bg-[#F4F0E8] border border-stone-200 p-4">
+                  <Phone className="w-5 h-5 text-[#8C6812] mb-2"/>
+                  <p className="text-sm font-semibold text-slate-900">Direct Visits</p>
+                  <p className="text-[11px] text-slate-600 mt-1">+91 7054133390 direct coordination</p>
                 </div>
               </div>
             </div>
@@ -260,23 +260,23 @@ export default function HomePage() {
       </Suspense>
 
       {/* Steady Lead Capture Section */}
-      <section id="contact" className="max-w-7xl mx-auto px-4 sm:px-6 py-20 border-t border-white/10">
+      <section id="contact" className="max-w-7xl mx-auto px-4 sm:px-6 py-20 border-t border-stone-200">
         <div className="grid lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-6 space-y-4">
-            <p className="text-xs uppercase tracking-[0.2em] text-[#D4AF37] font-semibold">
+            <p className="text-xs uppercase tracking-[0.2em] text-[#9A7418] font-semibold">
               Direct Advisory
             </p>
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
+            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900">
               Plan Your Jaipur Site Visit With Transparent Guidance
             </h2>
-            <p className="text-sm text-slate-400 leading-relaxed max-w-xl">
+            <p className="text-sm text-slate-600 leading-relaxed max-w-xl">
               Share your budget, preferred corridor, and timeline. Mr. Kedar Kholiya&apos;s team will
               shortlist verified JDA &amp; RERA approved options and walk you through layout maps and
               documentation in person.
             </p>
-            <div className="pt-2 space-y-2 text-sm text-slate-300">
-              <p>Direct Call / WhatsApp: <strong className="text-white">+91 7054133390</strong></p>
-              <p>Portal: <strong className="text-white">[www.jaipurprimeestate.com](https://www.jaipurprimeestate.com)</strong></p>
+            <div className="pt-2 space-y-2 text-sm text-slate-700">
+              <p>Direct Call / WhatsApp: <strong className="text-slate-900">+91 7054133390</strong></p>
+              <p>Portal: <strong className="text-slate-900">[www.jaipurprimeestate.com](https://www.jaipurprimeestate.com)</strong></p>
             </div>
           </div>
 
@@ -288,20 +288,20 @@ export default function HomePage() {
 
       {/* Minimal Architectural Footer */}
       <CorridorStrip />
-      <footer className="border-t border-white/10 bg-[#050608] py-12 px-4 sm:px-6">
+      <footer className="border-t border-stone-200 bg-[#050608] py-12 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div>
-            <p className="text-base font-semibold text-[#E5C76B]">Jaipur PrimeEstate</p>
+            <p className="text-base font-semibold text-[#8C6812]">Jaipur PrimeEstate</p>
             <p className="text-xs text-slate-500 mt-1">
               JDA &amp; RERA Approved Plots in Jaipur · Managed by Mr. Kedar Kholiya
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-5 text-xs text-slate-400">
-            <a href="#properties" className="hover:text-white">Inventory</a>
-            <a href="#calculator" className="hover:text-white">Calculator</a>
-            <a href="#advisor" className="hover:text-white">AI Advisor</a>
-            <Link className="hover:text-[#E5C76B]" href="/admin">Admin</Link>
-            <a href="tel:+917054133390" className="text-white font-medium">+91 7054133390</a>
+          <div className="flex flex-wrap items-center gap-5 text-xs text-slate-600">
+            <a href="#properties" className="hover:text-slate-900">Inventory</a>
+            <a href="#calculator" className="hover:text-slate-900">Calculator</a>
+            <a href="#advisor" className="hover:text-slate-900">AI Advisor</a>
+            <Link className="hover:text-[#8C6812]" href="/admin">Admin</Link>
+            <a href="tel:+917054133390" className="text-slate-900 font-medium">+91 7054133390</a>
           </div>
         </div>
       </footer>

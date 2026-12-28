@@ -75,7 +75,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth">
       <body
-        className={`${inter.className} bg-[#07090D] text-slate-100 antialiased selection:bg-[#D4AF37]/30 selection:text-[#F5E199]`}
+        className={`${inter.className} bg-[#FAF8F4] text-slate-900 antialiased selection:bg-[#D4AF37]/30 selection:text-slate-900`}
       >
         <script
           type="application/ld+json"

@@ -249,17 +249,17 @@ export default function AiAdvisorWidget({
   };
 
   return (
-    <section id="advisor" className="max-w-7xl mx-auto px-4 sm:px-6 py-20 border-t border-white/10">
+    <section id="advisor" className="max-w-7xl mx-auto px-4 sm:px-6 py-20 border-t border-stone-200">
       <div className="grid lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-5 space-y-5">
-          <p className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.2em] text-sky-400 font-semibold">
+          <p className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.2em] text-sky-700 font-semibold">
             <Bot className="w-3.5 h-3.5"/>
             24/7 Hinglish Qualifier · Zero Setup
           </p>
-          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
+          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900">
             Ask Anything &amp; Send Your Summary in One Tap
           </h2>
-          <p className="text-sm text-slate-400 leading-relaxed">
+          <p className="text-sm text-slate-600 leading-relaxed">
             Get instant clarity on active Jaipur listings, JDA &amp; RERA verification steps, 90B
             conversion, and loan checklists in English or Hinglish. Your requirement saves straight
             into our desk with a pre-filled WhatsApp handoff to Mr. Kedar Kholiya.
@@ -271,7 +271,7 @@ export default function AiAdvisorWidget({
                 key={q}
                 type="button"
                 onClick={() => sendMessage(q)}
-                className="text-xs px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-slate-300 hover:border-[#D4AF37]/60 hover:text-[#E5C76B] transition text-left"
+                className="text-xs px-3 py-2 rounded-xl bg-[#F1EDE4] border border-stone-200 text-slate-700 hover:border-[#D4AF37]/60 hover:text-[#8C6812] transition text-left"
               >
                 {q}
               </button>
@@ -282,30 +282,30 @@ export default function AiAdvisorWidget({
             href={buildWaHref()}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-300 hover:text-emerald-200 pt-2"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-700 hover:text-emerald-800 pt-2"
           >
             <MessageCircle className="w-4 h-4"/>
             Skip chat? Send summary directly to +91 7054133390
           </a>
         </div>
 
-        <div className="lg:col-span-7 rounded-2xl border border-white/10 bg-[#0D1117] overflow-hidden shadow-2xl shadow-black/40">
+        <div className="lg:col-span-7 rounded-2xl border border-stone-200 bg-white overflow-hidden shadow-2xl shadow-stone-200/80">
           {/* Card Header */}
-          <div className="px-5 py-3.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 bg-white/[0.02]">
-            <div className="flex items-center gap-2 text-xs font-medium text-white">
-              <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]"/>
+          <div className="px-5 py-3.5 border-b border-stone-200 flex flex-wrap items-center justify-between gap-2 bg-[#F7F4EE]">
+            <div className="flex items-center gap-2 text-xs font-medium text-slate-900">
+              <Sparkles className="w-3.5 h-3.5 text-[#9A7418]"/>
               PrimeEstate AI Advisor
             </div>
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => setShowHandoffForm((v) => !v)}
-                className="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-lg border border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#E5C76B] hover:bg-[#D4AF37]/20 transition"
+                className="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-lg border border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#8C6812] hover:bg-[#D4AF37]/20 transition"
               >
                 <UserCheck className="w-3 h-3"/>
                 {showHandoffForm ? 'Hide Save Form' : 'Save & WhatsApp'}
               </button>
-              <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-emerald-300">
+              <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-emerald-700">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 Live
               </span>
@@ -314,12 +314,12 @@ export default function AiAdvisorWidget({
 
           {/* Live Qualification Chips */}
           {(hasAnyQual || hasUserTurn) && (
-            <div className="px-4 py-2.5 border-b border-white/10 bg-[#0A0E14] flex flex-wrap gap-2 text-[11px]">
+            <div className="px-4 py-2.5 border-b border-stone-200 bg-[#F5F2EB] flex flex-wrap gap-2 text-[11px]">
               <span
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border ${
                   qual.budget
-                    ? 'border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#E5C76B]'
-                    : 'border-white/10 text-slate-500'
+                    ? 'border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#8C6812]'
+                    : 'border-stone-200 text-slate-500'
                 }`}
               >
                 <IndianRupee className="w-3 h-3"/>
@@ -328,8 +328,8 @@ export default function AiAdvisorWidget({
               <span
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border ${
                   qual.corridor
-                    ? 'border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#E5C76B]'
-                    : 'border-white/10 text-slate-500'
+                    ? 'border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#8C6812]'
+                    : 'border-stone-200 text-slate-500'
                 }`}
               >
                 <Compass className="w-3 h-3"/>
@@ -338,15 +338,15 @@ export default function AiAdvisorWidget({
               <span
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border ${
                   qual.timeline
-                    ? 'border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#E5C76B]'
-                    : 'border-white/10 text-slate-500'
+                    ? 'border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#8C6812]'
+                    : 'border-stone-200 text-slate-500'
                 }`}
               >
                 <Clock className="w-3 h-3"/>
                 {qual.timeline || 'Timeline: —'}
               </span>
               {qual.visit_slot && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-emerald-400/30 bg-emerald-500/10 text-emerald-300">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-emerald-300 bg-emerald-500/10 text-emerald-700">
                   <Calendar className="w-3 h-3"/>
                   {qual.visit_slot}
                 </span>
@@ -365,7 +365,7 @@ export default function AiAdvisorWidget({
                   className={`max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                     m.role === 'user'
                       ? 'bg-[#D4AF37] text-[#07090D] font-medium'
-                      : 'bg-white/[0.05] border border-white/10 text-slate-200'
+                      : 'bg-stone-100 border border-stone-200 text-slate-800'
                   }`}
                 >
                   {m.text}
@@ -377,7 +377,7 @@ export default function AiAdvisorWidget({
                       const prop = propertyMap.get(id);
                       if (!prop) return null;
                       return (
-                        <Link className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-[#D4AF37]/10 border border-[#D4AF37]/40 text-[#E5C76B] hover:bg-[#D4AF37]/20 transition" href="{`/property/${prop.slug}`}" key="{id}">
+                        <Link className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-[#D4AF37]/10 border border-[#D4AF37]/40 text-[#8C6812] hover:bg-[#D4AF37]/20 transition" href="{`/property/${prop.slug}`}" key="{id}">
                           <span>{prop.name}</span>
                           <ArrowRight className="w-3 h-3"/>
                         </Link>
@@ -389,7 +389,7 @@ export default function AiAdvisorWidget({
             ))}
 
             {loading && (
-              <div className="text-xs text-slate-400 px-1">
+              <div className="text-xs text-slate-600 px-1">
                 Checking active Jaipur listings...
               </div>
             )}
@@ -401,14 +401,14 @@ export default function AiAdvisorWidget({
               {leadSaved ? (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-start gap-2.5">
-                    <span className="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0 mt-0.5">
+                    <span className="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
                       <Check className="w-4 h-4"/>
                     </span>
                     <div>
-                      <p className="text-xs font-semibold text-white">
+                      <p className="text-xs font-semibold text-slate-900">
                         Requirement Saved for Mr. Kedar Kholiya
                       </p>
-                      <p className="text-[11px] text-slate-300 mt-0.5">
+                      <p className="text-[11px] text-slate-700 mt-0.5">
                         Tap WhatsApp to send your pre-filled summary straight to +91 7054133390.
                       </p>
                     </div>
@@ -426,14 +426,14 @@ export default function AiAdvisorWidget({
               ) : (
                 <form onSubmit={handleSaveLead} className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#E5C76B]">
+                    <span className="text-xs font-semibold text-[#8C6812]">
                       Save Requirement &amp; Get 1-Tap WhatsApp Summary
                     </span>
                     <a
                       href={buildWaHref()}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-[11px] text-emerald-300 hover:underline inline-flex items-center gap-1"
+                      className="text-[11px] text-emerald-700 hover:underline inline-flex items-center gap-1"
                     >
                       <MessageCircle className="w-3 h-3"/>
                       Open WhatsApp directly
@@ -447,7 +447,7 @@ export default function AiAdvisorWidget({
                       placeholder="Your Name *"
                       value={buyerName}
                       onChange={(e) => setBuyerName(e.target.value)}
-                      className="px-3 py-2 rounded-xl bg-[#07090D] border border-white/15 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#D4AF37]/70"
+                      className="px-3 py-2 rounded-xl bg-[#FAF8F4] border border-stone-300 text-xs text-slate-900 placeholder:text-slate-600 focus:outline-none focus:border-[#D4AF37]/70"
                     />
                     <input
                       required
@@ -455,7 +455,7 @@ export default function AiAdvisorWidget({
                       placeholder="WhatsApp / Phone *"
                       value={buyerPhone}
                       onChange={(e) => setBuyerPhone(e.target.value)}
-                      className="px-3 py-2 rounded-xl bg-[#07090D] border border-white/15 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#D4AF37]/70"
+                      className="px-3 py-2 rounded-xl bg-[#FAF8F4] border border-stone-300 text-xs text-slate-900 placeholder:text-slate-600 focus:outline-none focus:border-[#D4AF37]/70"
                     />
                     <button
                       type="submit"
@@ -468,13 +468,13 @@ export default function AiAdvisorWidget({
                   </div>
 
                   {leadError && (
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-rose-300">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-rose-700">
                       <span>{leadError}</span>
                       <a
                         href={buildWaHref()}
                         target="_blank"
                         rel="noreferrer"
-                        className="underline text-emerald-300 font-semibold"
+                        className="underline text-emerald-700 font-semibold"
                       >
                         Send on WhatsApp instead
                       </a>
@@ -491,14 +491,14 @@ export default function AiAdvisorWidget({
               e.preventDefault();
               sendMessage(input);
             }}
-            className="p-3 border-t border-white/10 bg-white/[0.02] flex gap-2"
+            className="p-3 border-t border-stone-200 bg-[#F7F4EE] flex gap-2"
           >
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask in English or Hinglish (e.g., Tonk Road pe 25L plot)..."
-              className="flex-1 px-4 py-2.5 rounded-xl bg-[#07090D] border border-white/10 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#D4AF37]/60"
+              className="flex-1 px-4 py-2.5 rounded-xl bg-[#FAF8F4] border border-stone-200 text-sm text-slate-900 placeholder:text-slate-600 focus:outline-none focus:border-[#D4AF37]/60"
             />
             <button
               type="submit"

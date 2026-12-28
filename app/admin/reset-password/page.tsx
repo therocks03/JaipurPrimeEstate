@@ -8,7 +8,7 @@ import { createClient } from '@/lib/supabase/client';
 
 const ADMIN_EMAIL = 'admin@jaipurprimeestate.com';
 const inputCls =
-  'w-full px-3.5 py-2.5 rounded-xl bg-[#07090D] border border-white/10 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#D4AF37]/70';
+  'w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F4] border border-stone-200 text-sm text-slate-900 placeholder:text-slate-600 focus:outline-none focus:border-[#D4AF37]/70';
 
 function ResetPasswordContent() {
   const supabase = useMemo(() => createClient(), []);
@@ -105,13 +105,13 @@ function ResetPasswordContent() {
   };
 
   return (
-    <div className="w-full max-w-md rounded-3xl border border-[#D4AF37]/40 bg-[#0D1117] p-8 shadow-2xl shadow-black/60 space-y-5">
+    <div className="w-full max-w-md rounded-3xl border border-[#D4AF37]/40 bg-white p-8 shadow-2xl shadow-stone-300/60 space-y-5">
       <div className="text-center space-y-2">
-        <span className="inline-flex w-10 h-10 rounded-xl bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#E5C76B] items-center justify-center">
+        <span className="inline-flex w-10 h-10 rounded-xl bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#8C6812] items-center justify-center">
           <KeyRound className="w-5 h-5" />
         </span>
-        <h1 className="text-2xl font-semibold text-white">Reset Admin Password</h1>
-        <p className="text-xs text-slate-400">
+        <h1 className="text-2xl font-semibold text-slate-900">Reset Admin Password</h1>
+        <p className="text-xs text-slate-600">
           {readyToUpdate
             ? `Signed in for recovery as ${currentEmail}`
             : 'Request a password recovery link for Jaipur PrimeEstate'}
@@ -119,14 +119,14 @@ function ResetPasswordContent() {
       </div>
 
       {linkError && !readyToUpdate && (
-        <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-400/30 text-xs text-rose-300">
+        <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-300 text-xs text-rose-700">
           That reset link is invalid, expired, or was opened in a different browser. Request a fresh
           link below.
         </div>
       )}
 
       {checking ? (
-        <p className="text-center text-xs text-slate-400 py-4">Checking recovery session...</p>
+        <p className="text-center text-xs text-slate-600 py-4">Checking recovery session...</p>
       ) : readyToUpdate ? (
         <form onSubmit={handleUpdatePassword} className="space-y-4">
           <input
@@ -147,9 +147,9 @@ function ResetPasswordContent() {
             onChange={(e) => setConfirmPassword(e.target.value)}
             className={inputCls}
           />
-          {errorMsg && <p className="text-xs text-rose-400">{errorMsg}</p>}
+          {errorMsg && <p className="text-xs text-rose-700">{errorMsg}</p>}
           {successMsg && (
-            <p className="inline-flex items-center gap-1.5 text-xs text-emerald-300">
+            <p className="inline-flex items-center gap-1.5 text-xs text-emerald-700">
               <Check className="w-3.5 h-3.5" />
               {successMsg}
             </p>
@@ -171,8 +171,8 @@ function ResetPasswordContent() {
             onChange={(e) => setRequestEmail(e.target.value)}
             className={inputCls}
           />
-          {errorMsg && <p className="text-xs text-rose-400">{errorMsg}</p>}
-          {successMsg && <p className="text-xs text-emerald-300 leading-relaxed">{successMsg}</p>}
+          {errorMsg && <p className="text-xs text-rose-700">{errorMsg}</p>}
+          {successMsg && <p className="text-xs text-emerald-700 leading-relaxed">{successMsg}</p>}
           <button
             type="submit"
             disabled={submitting}
@@ -185,7 +185,7 @@ function ResetPasswordContent() {
 
       <Link
         href="/admin"
-        className="block text-center text-xs text-slate-400 hover:text-[#E5C76B] underline pt-1"
+        className="block text-center text-xs text-slate-600 hover:text-[#8C6812] underline pt-1"
       >
         Back to Admin Sign In
       </Link>
@@ -195,8 +195,8 @@ function ResetPasswordContent() {
 
 export default function ResetPasswordPage() {
   return (
-    <div className="min-h-screen bg-[#07090D] flex items-center justify-center px-4">
-      <Suspense fallback={<div className="text-sm text-slate-400">Loading reset screen...</div>}>
+    <div className="min-h-screen bg-[#FAF8F4] flex items-center justify-center px-4">
+      <Suspense fallback={<div className="text-sm text-slate-600">Loading reset screen...</div>}>
         <ResetPasswordContent />
       </Suspense>
     </div>

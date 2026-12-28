@@ -91,20 +91,20 @@ async function BlogArticle({
 
       <Link
         href="/#insights"
-        className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-[#E5C76B] transition"
+        className="inline-flex items-center gap-1.5 text-xs text-slate-600 hover:text-[#8C6812] transition"
       >
         <ArrowLeft className="w-3.5 h-3.5" />
         Back to Insights
       </Link>
 
       <div className="space-y-3">
-        <span className="inline-block text-[11px] uppercase tracking-[0.2em] font-semibold text-[#D4AF37]">
+        <span className="inline-block text-[11px] uppercase tracking-[0.2em] font-semibold text-[#9A7418]">
           {blog.category || 'Market Update'}
         </span>
-        <h1 className="text-3xl sm:text-4xl font-semibold text-white tracking-tight leading-tight">
+        <h1 className="text-3xl sm:text-4xl font-semibold text-slate-900 tracking-tight leading-tight">
           {blog.title}
         </h1>
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-slate-600">
           {blog.author || 'Mr. Kedar Kholiya'}
           {blog.date_label ? ` · ${blog.date_label}` : ''}
           {blog.read_time ? ` · ${blog.read_time}` : ''}
@@ -115,17 +115,17 @@ async function BlogArticle({
         <img
           src={blog.img}
           alt={blog.title}
-          className="w-full h-64 sm:h-96 object-cover rounded-2xl border border-white/10"
+          className="w-full h-64 sm:h-96 object-cover rounded-2xl border border-stone-200"
         />
       )}
 
       {blog.excerpt && (
-        <p className="text-base text-slate-200 border-l-2 border-[#D4AF37] pl-4 leading-relaxed">
+        <p className="text-base text-slate-800 border-l-2 border-[#D4AF37] pl-4 leading-relaxed">
           {blog.excerpt}
         </p>
       )}
 
-      <div className="text-sm sm:text-base text-slate-300 leading-8 whitespace-pre-line pt-2">
+      <div className="text-sm sm:text-base text-slate-700 leading-8 whitespace-pre-line pt-2">
         {blog.content}
       </div>
 
@@ -134,7 +134,7 @@ async function BlogArticle({
           {blog.tags.map((tag: string, i: number) => (
             <span
               key={i}
-              className="text-xs px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-slate-300"
+              className="text-xs px-3 py-1 rounded-full bg-[#F1EDE4] border border-stone-200 text-slate-700"
             >
               #{tag}
             </span>
@@ -142,10 +142,10 @@ async function BlogArticle({
         </div>
       )}
 
-      <div className="rounded-2xl border border-[#D4AF37]/30 bg-white/[0.03] p-6 mt-8 flex flex-wrap items-center justify-between gap-4">
+      <div className="rounded-2xl border border-[#D4AF37]/30 bg-[#F4F0E8] p-6 mt-8 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold text-white">Looking for verified plots in Jaipur?</p>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-sm font-semibold text-slate-900">Looking for verified plots in Jaipur?</p>
+          <p className="text-xs text-slate-600 mt-0.5">
             Speak directly with Mr. Kedar Kholiya for JDA &amp; RERA options.
           </p>
         </div>
@@ -169,9 +169,9 @@ export default function BlogPage({
   params: Promise<{ slug: string }>;
 }) {
   return (
-    <div className="min-h-screen bg-[#07090D] text-slate-100">
+    <div className="min-h-screen bg-[#FAF8F4] text-slate-900">
       <Navbar />
-      <Suspense fallback={<div className="max-w-4xl mx-auto px-4 py-20 text-sm text-slate-400">Loading article...</div>}>
+      <Suspense fallback={<div className="max-w-4xl mx-auto px-4 py-20 text-sm text-slate-600">Loading article...</div>}>
         <BlogArticle params={params} />
       </Suspense>
     </div>

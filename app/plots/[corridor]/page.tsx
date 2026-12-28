@@ -135,7 +135,7 @@ async function CorridorContent({
 
       <Link
         href="/plots"
-        className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-[#E5C76B] transition"
+        className="inline-flex items-center gap-1.5 text-xs text-slate-600 hover:text-[#8C6812] transition"
       >
         <ArrowLeft className="w-3.5 h-3.5" />
         All Jaipur Corridors
@@ -144,14 +144,14 @@ async function CorridorContent({
       <div className="grid lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-8 space-y-10">
           <header className="space-y-4">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 text-xs font-medium text-[#E5C76B]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 text-xs font-medium text-[#8C6812]">
               <MapPin className="w-3.5 h-3.5" />
               {corridor.name}, Jaipur
             </span>
-            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
+            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900">
               {corridor.seoTitle}
             </h1>
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
               {corridor.overview}
             </p>
           </header>
@@ -159,7 +159,7 @@ async function CorridorContent({
           {/* Matching Listings */}
           <section className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-xl font-semibold text-white">
+              <h2 className="text-xl font-semibold text-slate-900">
                 {matched.length > 0
                   ? `Active Listings in ${corridor.name} (${matched.length})`
                   : `Upcoming & Off-Market Options — ${corridor.name}`}
@@ -168,7 +168,7 @@ async function CorridorContent({
                 href={waHref}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300 hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:underline"
               >
                 <MessageCircle className="w-3.5 h-3.5" />
                 Ask on WhatsApp
@@ -181,7 +181,7 @@ async function CorridorContent({
                   <Link
                     key={p.id}
                     href={`/property/${p.slug}`}
-                    className="group rounded-2xl overflow-hidden border border-white/10 bg-[#0D1117] hover:border-[#D4AF37]/60 transition flex flex-col"
+                    className="group rounded-2xl overflow-hidden border border-stone-200 bg-white hover:border-[#D4AF37]/60 transition flex flex-col"
                   >
                     <img
                       src={p.image_url || FALLBACK_PLOT_IMG}
@@ -191,23 +191,23 @@ async function CorridorContent({
                     <div className="p-4 flex-1 flex flex-col justify-between gap-3">
                       <div className="space-y-1.5">
                         {p.tag && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#E5C76B]">
+                          <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#8C6812]">
                             <ShieldCheck className="w-3 h-3" />
                             {p.tag}
                           </span>
                         )}
-                        <h3 className="text-base font-semibold text-white group-hover:text-[#E5C76B] transition">
+                        <h3 className="text-base font-semibold text-slate-900 group-hover:text-[#8C6812] transition">
                           {p.name}
                         </h3>
-                        <p className="text-xs text-slate-400">{p.location || corridor.name}</p>
+                        <p className="text-xs text-slate-600">{p.location || corridor.name}</p>
                       </div>
-                      <div className="flex items-center justify-between pt-3 border-t border-white/10 text-xs">
-                        <span className="font-semibold text-[#E5C76B]">
+                      <div className="flex items-center justify-between pt-3 border-t border-stone-200 text-xs">
+                        <span className="font-semibold text-[#8C6812]">
                           {p.price || 'Price on Request'}
                         </span>
-                        <span className="inline-flex items-center gap-1 text-slate-300">
+                        <span className="inline-flex items-center gap-1 text-slate-700">
                           {p.plot_size || 'View Details'}
-                          <ArrowRight className="w-3.5 h-3.5 text-[#D4AF37]" />
+                          <ArrowRight className="w-3.5 h-3.5 text-[#9A7418]" />
                         </span>
                       </div>
                     </div>
@@ -215,8 +215,8 @@ async function CorridorContent({
                 ))}
               </div>
             ) : (
-              <div className="rounded-2xl border border-white/10 bg-[#0D1117] p-6 space-y-3">
-                <p className="text-sm text-slate-300 leading-relaxed">
+              <div className="rounded-2xl border border-stone-200 bg-white p-6 space-y-3">
+                <p className="text-sm text-slate-700 leading-relaxed">
                   No public listings are currently tagged under {corridor.name}, though verified
                   plots and upcoming launches are frequently shared directly over WhatsApp. Submit
                   your budget and plot size in the form to receive matching options.
@@ -224,7 +224,7 @@ async function CorridorContent({
                 {allActive.length > 0 && (
                   <Link
                     href="/#properties"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E5C76B] hover:underline"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8C6812] hover:underline"
                   >
                     Browse all {allActive.length} active Jaipur listings
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -235,14 +235,14 @@ async function CorridorContent({
           </section>
 
           {/* Buyer Checklist */}
-          <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 space-y-4">
-            <h2 className="text-lg font-semibold text-white">
+          <section className="rounded-2xl border border-stone-200 bg-[#F7F4EE] p-6 space-y-4">
+            <h2 className="text-lg font-semibold text-slate-900">
               Buyer Verification Checklist for {corridor.name}
             </h2>
             <ul className="space-y-2.5">
               {corridor.buyerTips.map((tip, i) => (
-                <li key={i} className="flex items-start gap-2.5 text-sm text-slate-300">
-                  <CheckCircle2 className="w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5" />
+                <li key={i} className="flex items-start gap-2.5 text-sm text-slate-700">
+                  <CheckCircle2 className="w-4 h-4 text-[#9A7418] shrink-0 mt-0.5" />
                   <span>{tip}</span>
                 </li>
               ))}
@@ -251,15 +251,15 @@ async function CorridorContent({
 
           {/* FAQs */}
           <section className="space-y-3">
-            <h2 className="text-lg font-semibold text-white">Common Questions</h2>
+            <h2 className="text-lg font-semibold text-slate-900">Common Questions</h2>
             <div className="space-y-3">
               {corridor.faqs.map((faq, i) => (
                 <div
                   key={i}
-                  className="rounded-2xl border border-white/10 bg-[#0D1117] p-5 space-y-1.5"
+                  className="rounded-2xl border border-stone-200 bg-white p-5 space-y-1.5"
                 >
-                  <h3 className="text-sm font-semibold text-white">{faq.q}</h3>
-                  <p className="text-sm text-slate-400 leading-relaxed">{faq.a}</p>
+                  <h3 className="text-sm font-semibold text-slate-900">{faq.q}</h3>
+                  <p className="text-sm text-slate-600 leading-relaxed">{faq.a}</p>
                 </div>
               ))}
             </div>
@@ -272,8 +272,8 @@ async function CorridorContent({
             source={`corridor:${corridor.slug}`}
             title={`Request ${corridor.name} Options`}
           />
-          <div className="rounded-2xl border border-white/10 bg-[#0D1117] p-4 space-y-3">
-            <p className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
+          <div className="rounded-2xl border border-stone-200 bg-white p-4 space-y-3">
+            <p className="text-[11px] uppercase tracking-wider text-slate-600 font-semibold">
               Other Jaipur Corridors
             </p>
             <div className="flex flex-wrap gap-2">
@@ -281,7 +281,7 @@ async function CorridorContent({
                 <Link
                   key={other.slug}
                   href={`/plots/${other.slug}`}
-                  className="text-xs px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-slate-300 hover:border-[#D4AF37]/50 hover:text-[#E5C76B] transition"
+                  className="text-xs px-3 py-1.5 rounded-lg bg-[#F1EDE4] border border-stone-200 text-slate-700 hover:border-[#D4AF37]/50 hover:text-[#8C6812] transition"
                 >
                   {other.name}
                 </Link>
@@ -300,12 +300,12 @@ export default function CorridorPage({
   params: Promise<{ corridor: string }>;
 }) {
   return (
-    <div className="min-h-screen bg-[#07090D] text-slate-100">
+    <div className="min-h-screen bg-[#FAF8F4] text-slate-900">
       <Navbar />
       <Suspense
         fallback={
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-20">
-            <div className="h-80 rounded-3xl border border-white/10 bg-white/[0.02] animate-pulse" />
+            <div className="h-80 rounded-3xl border border-stone-200 bg-[#F7F4EE] animate-pulse" />
           </div>
         }
       >

@@ -60,35 +60,67 @@ function cleanStr(val: unknown): string | null {
 }
 
 async function callGeminiJson(prompt: string, apiKey: string) {
-  const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const primaryModel = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim();
+  const extraModels = (process.env.GEMINI_FALLBACK_MODELS || '')
+    .split(',')
+    .map((m) => m.trim())
+    .filter(Boolean);
+  const models = Array.from(new Set([primaryModel, ...extraModels]));
+  const apiOrigin = 'ht' + 'tps://generativelanguage.googleapis.com';
+  const retryableStatuses = new Set([429, 500, 502, 503, 504]);
+  const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-goog-api-key': apiKey,
-    },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: {
-        responseMimeType: 'application/json',
-      },
-    }),
-  });
+  let lastStatus = 0;
+  let lastBody = '';
 
-  if (!response.ok) {
-    const errText = await response.text();
-    throw new Error(`Gemini API error (${response.status}): ${errText.slice(0, 200)}`);
+  for (const model of models) {
+    const endpoint = `${apiOrigin}/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+          },
+        }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText || typeof rawText !== 'string') {
+          throw new Error('Empty AI response.');
+        }
+        return JSON.parse(cleanJsonText(rawText));
+      }
+
+      lastStatus = response.status;
+      lastBody = (await response.text()).slice(0, 220);
+
+      if (!retryableStatuses.has(lastStatus)) {
+        throw new Error(`Gemini API error (${lastStatus}) on ${model}: ${lastBody}`);
+      }
+
+      if (attempt < 2) {
+        const waitMs = attempt === 0 ? 1200 : 2500;
+        await sleep(waitMs);
+      }
+    }
   }
 
-  const data = await response.json();
-  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!rawText || typeof rawText !== 'string') {
-    throw new Error('Empty AI response.');
+  if (lastStatus === 503) {
+    throw new Error(
+      'Gemini model is temporarily busy (503) after retries. Try again in 30-60 seconds, or set GEMINI_FALLBACK_MODELS in Vercel Environment Variables.'
+    );
   }
 
-  return JSON.parse(cleanJsonText(rawText));
+  throw new Error(`Gemini API error (${lastStatus}): ${lastBody}`);
 }
 
 function keywordFallback(query: string, properties: PropertySummary[]) {

@@ -36,26 +36,26 @@ async function CorridorGrid() {
             <Link
               key={corridor.slug}
               href={`/plots/${corridor.slug}`}
-              className="group rounded-2xl border border-white/10 bg-[#0D1117] p-5 flex flex-col justify-between gap-4 hover:border-[#D4AF37]/60 transition"
+              className="group rounded-2xl border border-stone-200 bg-white p-5 flex flex-col justify-between gap-4 hover:border-[#D4AF37]/60 transition"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#E5C76B]">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#8C6812]">
                     <MapPin className="w-3.5 h-3.5" />
                     Jaipur
                   </span>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/[0.05] border border-white/10 text-slate-300">
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-stone-100 border border-stone-200 text-slate-700">
                     {matchCount > 0 ? `${matchCount} Active` : 'On Request'}
                   </span>
                 </div>
-                <h2 className="text-lg font-semibold text-white group-hover:text-[#E5C76B] transition">
+                <h2 className="text-lg font-semibold text-slate-900 group-hover:text-[#8C6812] transition">
                   {corridor.name}
                 </h2>
-                <p className="text-xs text-slate-400 leading-relaxed">
+                <p className="text-xs text-slate-600 leading-relaxed">
                   {corridor.tagline}
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D4AF37]">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9A7418]">
                 Explore Plots <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition" />
               </span>
             </Link>
@@ -63,19 +63,19 @@ async function CorridorGrid() {
         })}
       </div>
 
-      <div className="rounded-2xl border border-[#D4AF37]/30 bg-white/[0.03] p-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="rounded-2xl border border-[#D4AF37]/30 bg-[#F4F0E8] p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold text-white">Not sure which corridor fits your budget?</p>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-sm font-semibold text-slate-900">Not sure which corridor fits your budget?</p>
+          <p className="text-xs text-slate-600 mt-0.5">
             Ask our 24/7 Hinglish AI Advisor or message Mr. Kedar Kholiya directly.
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5">
           <Link
             href="/#advisor"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/[0.06] border border-white/15 text-xs font-semibold text-white hover:border-[#D4AF37]/50 transition"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-stone-100 border border-stone-300 text-xs font-semibold text-slate-900 hover:border-[#D4AF37]/50 transition"
           >
-            <Compass className="w-3.5 h-3.5 text-[#D4AF37]" />
+            <Compass className="w-3.5 h-3.5 text-[#9A7418]" />
             Ask AI Advisor
           </Link>
           <a
@@ -104,7 +104,7 @@ export default function PlotsDirectoryPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#07090D] text-slate-100">
+    <div className="min-h-screen bg-[#FAF8F4] text-slate-900">
       <Navbar />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-10">
         <script
@@ -113,13 +113,13 @@ export default function PlotsDirectoryPage() {
         />
 
         <div className="max-w-3xl space-y-3">
-          <p className="text-xs uppercase tracking-[0.22em] text-[#D4AF37] font-semibold">
+          <p className="text-xs uppercase tracking-[0.22em] text-[#9A7418] font-semibold">
             Jaipur Growth Corridors
           </p>
-          <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-white">
+          <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-slate-900">
             Browse JDA &amp; RERA Plots by Location
           </h1>
-          <p className="text-sm sm:text-base text-slate-400 leading-relaxed">
+          <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
             Compare verified residential and township corridors across Jaipur. Each hub lists
             matching active inventory, verification checks, and direct site-visit booking.
           </p>
@@ -129,7 +129,7 @@ export default function PlotsDirectoryPage() {
           fallback={
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="h-44 rounded-2xl border border-white/10 bg-white/[0.02] animate-pulse" />
+                <div key={i} className="h-44 rounded-2xl border border-stone-200 bg-[#F7F4EE] animate-pulse" />
               ))}
             </div>
           }
