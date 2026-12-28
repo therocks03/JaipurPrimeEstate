@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -23,7 +23,7 @@ import {
 import { createClient } from '@/lib/supabase/client';
 
 const ADMIN_EMAIL = 'admin@jaipurprimeestate.com';
-const SITE_URL = '[https://www.jaipurprimeestate.com](https://www.jaipurprimeestate.com)';
+const SITE_URL = 'https://www.jaipurprimeestate.com';
 
 interface PropertyRow {
   id: number;
@@ -120,6 +120,9 @@ const emptyBlog = {
   tags: '',
 };
 
+const inputCls =
+  'w-full px-3.5 py-2.5 rounded-xl bg-[#07090D] border border-white/10 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#D4AF37]/70';
+
 export default function AdminPage() {
   const supabase = useMemo(() => createClient(), []);
 
@@ -135,7 +138,7 @@ export default function AdminPage() {
 
   const [aiPropLoading, setAiPropLoading] = useState(false);
   const [socialKit, setSocialKit] = useState<SocialCopyKit | null>(null);
-  const [copiedKey, setCopiedKey] = useState<string>('');
+  const [copiedKey, setCopiedKey] = useState('');
 
   const [aiBlogTopic, setAiBlogTopic] = useState('');
   const [aiBlogLoading, setAiBlogLoading] = useState(false);
@@ -195,11 +198,8 @@ export default function AdminPage() {
     e.preventDefault();
     setLoginError('');
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) {
-      setLoginError(error.message);
-    } else {
-      setPassword('');
-    }
+    if (error) setLoginError(error.message);
+    else setPassword('');
   };
 
   const handleLogout = async () => {
@@ -216,13 +216,13 @@ export default function AdminPage() {
       setCopiedKey(key);
       setTimeout(() => setCopiedKey(''), 2000);
     } catch {
-      showMessage('Could not copy automatically—select the text and press Ctrl+C.');
+      showMessage('Could not copy automatically—select text and press Ctrl+C.');
     }
   };
 
   const handleGeneratePropertyCopy = async () => {
     if (!propForm.name.trim() && !propForm.location.trim()) {
-      showMessage('Enter at least a Property Name or Location before generating AI copy.');
+      showMessage('Enter at least a Property Name or Location first.');
       return;
     }
 
@@ -241,16 +241,16 @@ export default function AdminPage() {
       }
 
       if (data.description) {
-        setPropForm((prev) => ({ ...prev, description: data.description }));
+        setPropForm((prev) => ({ ...prev, description: String(data.description) }));
       }
       setSocialKit({
         whatsapp_hinglish: String(data.whatsapp_hinglish || ''),
         facebook_post: String(data.facebook_post || ''),
         instagram_caption: String(data.instagram_caption || ''),
       });
-      showMessage('AI filled your description and generated WhatsApp, Facebook, and Instagram copy.');
+      showMessage('AI populated your description and generated the 3-format social copy kit.');
     } catch {
-      showMessage('Network error while contacting AI endpoint.');
+      showMessage('Network error contacting /api/ai.');
     } finally {
       setAiPropLoading(false);
     }
@@ -258,7 +258,7 @@ export default function AdminPage() {
 
   const handleGenerateBlogDraft = async () => {
     if (!aiBlogTopic.trim()) {
-      showMessage('Enter a Jaipur real estate topic first.');
+      showMessage('Enter a blog topic first.');
       return;
     }
 
@@ -295,9 +295,9 @@ export default function AdminPage() {
         content: String(data.content || prev.content),
         tags: Array.isArray(data.tags) ? data.tags.join(', ') : prev.tags,
       }));
-      showMessage('AI blog draft ready—review details and click Save Post to publish.');
+      showMessage('AI blog draft ready—review details and click Save Post.');
     } catch {
-      showMessage('Network error while generating blog draft.');
+      showMessage('Network error while drafting blog.');
     } finally {
       setAiBlogLoading(false);
     }
@@ -495,44 +495,53 @@ export default function AdminPage() {
       p.price ? `Price: ${p.price}` : '',
       p.plot_size ? `Plot Size: ${p.plot_size}` : '',
       p.tag ? `Approval: ${p.tag}` : '',
-      `View details & site visit: ${url}`,
+      `View blueprint & site visit: ${url}`,
     ]
       .filter(Boolean)
       .join('\n');
-    return `[https://wa.me/?text=$](https://wa.me/?text=$){encodeURIComponent(text)}`;
+    return `https://wa.me/?text=${encodeURIComponent(text)}`;
   };
 
   const getFacebookShareUrl = (p: PropertyRow) => {
     const url = `${SITE_URL}/property/${p.slug}`;
-    return `[https://www.facebook.com/sharer/sharer.php?u=$](https://www.facebook.com/sharer/sharer.php?u=$){encodeURIComponent(url)}`;
+    return `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
   };
 
   const getLeadWhatsAppUrl = (phone: string, name: string) => {
     const digits = phone.replace(/\D/g, '');
     const normalized = digits.length === 10 ? `91${digits}` : digits;
     const msg = `Hi ${name}, thank you for contacting Jaipur PrimeEstate. How can I help you with JDA approved plots in Jaipur?`;
-    return `[https://wa.me/$](https://wa.me/$){normalized}?text=${encodeURIComponent(msg)}`;
+    return `https://wa.me/${normalized}?text=${encodeURIComponent(msg)}`;
   };
+
+  const activeCount = properties.filter((p) => p.status !== 'Sold').length;
+  const soldCount = properties.filter((p) => p.status === 'Sold').length;
+  const pubBlogsCount = blogs.filter((b) => b.status === 'published').length;
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#FAF6EE] flex items-center justify-center text-[#7A6A50]">
-        Loading admin console...
+      <div className="min-h-screen bg-[#07090D] flex items-center justify-center text-sm text-slate-400">
+        Loading command center...
       </div>
     );
   }
 
   if (!user || user.email !== ADMIN_EMAIL) {
     return (
-      <div className="min-h-screen bg-[#1A1208] flex items-center justify-center px-4">
-        <div className="w-full max-w-md bg-[#FAF6EE] rounded-lg border-2 border-[#C9A84C] p-8 shadow-xl">
-          <h1 className="text-2xl font-serif text-[#1A1208] text-center">Jaipur PrimeEstate</h1>
-          <p className="text-xs uppercase tracking-widest text-[#A07830] text-center mt-1 mb-6">
-            Admin Console
-          </p>
+      <div className="min-h-screen bg-[#07090D] flex items-center justify-center px-4">
+        <div className="w-full max-w-md rounded-3xl border border-[#D4AF37]/40 bg-[#0D1117] p-8 shadow-2xl shadow-black/60">
+          <div className="text-center mb-6">
+            <span className="inline-flex w-10 h-10 rounded-xl bg-gradient-to-br from-[#E5C76B] to-[#9E7B23] text-[#07090D] font-bold text-sm items-center justify-center mb-3">
+              JP
+            </span>
+            <h1 className="text-2xl font-semibold text-white">Jaipur PrimeEstate</h1>
+            <p className="text-[11px] uppercase tracking-[0.22em] text-[#D4AF37] mt-1">
+              AI Command Center
+            </p>
+          </div>
 
           {user && user.email !== ADMIN_EMAIL && (
-            <div className="mb-4 p-3 rounded bg-red-50 border border-red-200 text-sm text-red-700">
+            <div className="mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-400/30 text-xs text-rose-300">
               Signed in as {user.email}. Please sign in with {ADMIN_EMAIL}.
               <button onClick={handleLogout} className="block mt-2 underline font-semibold">
                 Sign out
@@ -542,7 +551,7 @@ export default function AdminPage() {
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold uppercase text-[#7A6A50] mb-1">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
                 Admin Email
               </label>
               <input
@@ -550,11 +559,11 @@ export default function AdminPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3 py-2 border border-[#e8dfc8] rounded bg-white text-[#1A1208]"
+                className={inputCls}
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase text-[#7A6A50] mb-1">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
                 Password
               </label>
               <input
@@ -562,19 +571,19 @@ export default function AdminPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-3 py-2 border border-[#e8dfc8] rounded bg-white text-[#1A1208]"
+                className={inputCls}
               />
             </div>
-            {loginError && <p className="text-sm text-red-600">{loginError}</p>}
+            {loginError && <p className="text-xs text-rose-400">{loginError}</p>}
             <button
               type="submit"
-              className="w-full bg-[#C9A84C] text-[#1A1208] font-semibold py-2.5 rounded hover:bg-[#A07830] hover:text-white transition"
+              className="w-full bg-gradient-to-r from-[#E5C76B] to-[#C49B2A] text-[#07090D] font-semibold py-3 rounded-xl hover:brightness-110 transition text-sm"
             >
               Sign In
             </button>
           </form>
 
-          <Link className="block text-center text-xs text-[#7A6A50] hover:text-[#1A1208] mt-6 underline" href="/">
+          <Link className="block text-center text-xs text-slate-400 hover:text-[#E5C76B] mt-6 underline" href="/">
             Back to Website
           </Link>
         </div>
@@ -583,20 +592,20 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF6EE] text-[#3A2E1E]">
-      <header className="bg-[#1A1208] text-white border-b border-[#C9A84C]/40">
-        <div className="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+    <div className="min-h-screen bg-[#07090D] text-slate-100">
+      <header className="border-b border-white/10 bg-[#0A0D13]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xl font-serif text-[#C9A84C]">Jaipur PrimeEstate Admin</p>
-            <p className="text-xs text-[#D8CCB8]">{user.email}</p>
+            <p className="text-lg font-semibold text-[#E5C76B]">Jaipur PrimeEstate Command Center</p>
+            <p className="text-xs text-slate-400">{user.email}</p>
           </div>
           <div className="flex items-center gap-3">
-            <Link className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 border border-white/25 rounded hover:bg-white/10 transition" href="/">
-              <ExternalLink className="w-3.5 h-3.5"/> View Site
+            <Link className="inline-flex items-center gap-1.5 text-xs px-3 py-2 border border-white/15 rounded-lg text-slate-200 hover:border-[#D4AF37]/50 transition" href="/">
+              <ExternalLink className="w-3.5 h-3.5"/> Live Site
             </Link>
             <button
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-[#C9A84C] text-[#1A1208] font-semibold rounded hover:bg-[#A07830] hover:text-white transition"
+              className="inline-flex items-center gap-1.5 text-xs px-3.5 py-2 bg-[#D4AF37] text-[#07090D] font-semibold rounded-lg hover:bg-[#E5C76B] transition"
             >
               <LogOut className="w-3.5 h-3.5"/> Logout
             </button>
@@ -604,40 +613,61 @@ export default function AdminPage() {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 py-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+        {/* KPI Strip */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+            <span className="text-[11px] uppercase tracking-wider text-slate-400">Active Plots</span>
+            <p className="text-2xl font-semibold text-white mt-1">{activeCount}</p>
+          </div>
+          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+            <span className="text-[11px] uppercase tracking-wider text-slate-400">Sold Plots</span>
+            <p className="text-2xl font-semibold text-slate-300 mt-1">{soldCount}</p>
+          </div>
+          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+            <span className="text-[11px] uppercase tracking-wider text-slate-400">Published Guides</span>
+            <p className="text-2xl font-semibold text-[#E5C76B] mt-1">{pubBlogsCount}</p>
+          </div>
+          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+            <span className="text-[11px] uppercase tracking-wider text-slate-400">Website Leads</span>
+            <p className="text-2xl font-semibold text-emerald-300 mt-1">{leads.length}</p>
+          </div>
+        </div>
+
         {statusMsg && (
-          <div className="mb-5 px-4 py-3 rounded bg-[#1A1208] text-[#C9A84C] text-sm font-medium">
+          <div className="px-4 py-3 rounded-xl bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#E5C76B] text-sm font-medium">
             {statusMsg}
           </div>
         )}
 
-        <div className="flex flex-wrap gap-2 mb-6 border-b border-[#e8dfc8] pb-3">
+        {/* Tabs */}
+        <div className="flex flex-wrap gap-2 border-b border-white/10 pb-3">
           <button
             onClick={() => setTab('properties')}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded text-sm font-semibold transition ${
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition ${
               tab === 'properties'
-                ? 'bg-[#1A1208] text-[#C9A84C]'
-                : 'bg-white border border-[#e8dfc8] text-[#3A2E1E]'
+                ? 'bg-[#D4AF37] text-[#07090D]'
+                : 'bg-white/[0.03] border border-white/10 text-slate-300 hover:text-white'
             }`}
           >
             <Building2 className="w-4 h-4"/> Properties ({properties.length})
           </button>
           <button
             onClick={() => setTab('blogs')}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded text-sm font-semibold transition ${
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition ${
               tab === 'blogs'
-                ? 'bg-[#1A1208] text-[#C9A84C]'
-                : 'bg-white border border-[#e8dfc8] text-[#3A2E1E]'
+                ? 'bg-[#D4AF37] text-[#07090D]'
+                : 'bg-white/[0.03] border border-white/10 text-slate-300 hover:text-white'
             }`}
           >
             <FileText className="w-4 h-4"/> Blogs ({blogs.length})
           </button>
           <button
             onClick={() => setTab('leads')}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded text-sm font-semibold transition ${
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition ${
               tab === 'leads'
-                ? 'bg-[#1A1208] text-[#C9A84C]'
-                : 'bg-white border border-[#e8dfc8] text-[#3A2E1E]'
+                ? 'bg-[#D4AF37] text-[#07090D]'
+                : 'bg-white/[0.03] border border-white/10 text-slate-300 hover:text-white'
             }`}
           >
             <Users className="w-4 h-4"/> Leads ({leads.length})
@@ -649,11 +679,11 @@ export default function AdminPage() {
           <div className="space-y-8">
             <form
               onSubmit={handleSaveProperty}
-              className="bg-white border border-[#e8dfc8] rounded-lg p-6 shadow-sm space-y-4"
+              className="rounded-2xl border border-white/10 bg-[#0D1117] p-6 space-y-4"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-lg font-serif text-[#1A1208] inline-flex items-center gap-2">
-                  <Plus className="w-4 h-4 text-[#A07830]"/>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-lg font-semibold text-white inline-flex items-center gap-2">
+                  <Plus className="w-4 h-4 text-[#D4AF37]"/>
                   {editingPropertyId ? 'Edit Property' : 'Add New Property'}
                 </h2>
                 <div className="flex items-center gap-3">
@@ -661,7 +691,7 @@ export default function AdminPage() {
                     type="button"
                     disabled={aiPropLoading}
                     onClick={handleGeneratePropertyCopy}
-                    className="inline-flex items-center gap-1.5 text-xs bg-[#1A1208] text-[#C9A84C] px-3.5 py-2 rounded font-semibold hover:bg-[#3A2E1E] transition disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 text-xs bg-[#D4AF37]/15 border border-[#D4AF37]/50 text-[#E5C76B] px-4 py-2 rounded-xl font-semibold hover:bg-[#D4AF37]/25 transition disabled:opacity-60"
                   >
                     <Sparkles className="w-3.5 h-3.5"/>
                     {aiPropLoading ? 'Generating...' : 'Generate with AI'}
@@ -673,50 +703,50 @@ export default function AdminPage() {
                         setEditingPropertyId(null);
                         setPropForm(emptyProperty);
                       }}
-                      className="inline-flex items-center gap-1 text-xs text-[#7A6A50] hover:text-[#1A1208]"
+                      className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-white"
                     >
-                      <X className="w-3.5 h-3.5"/> Cancel Edit
+                      <X className="w-3.5 h-3.5"/> Cancel
                     </button>
                   )}
                 </div>
               </div>
 
-              <div className="grid md:grid-cols-3 gap-4">
+              <div className="grid md:grid-cols-3 gap-3.5">
                 <input
                   required
                   placeholder="Property Name *"
                   value={propForm.name}
                   onChange={(e) => setPropForm({ ...propForm, name: e.target.value })}
-                  className="px-3 py-2 border border-[#e8dfc8] rounded text-sm"
+                  className={inputCls}
                 />
                 <input
                   placeholder="Location (e.g., Tonk Road, Jaipur)"
                   value={propForm.location}
                   onChange={(e) => setPropForm({ ...propForm, location: e.target.value })}
-                  className="px-3 py-2 border border-[#e8dfc8] rounded text-sm"
+                  className={inputCls}
                 />
                 <input
                   placeholder="Price (e.g., Rs. 24,500 / sq. yd.)"
                   value={propForm.price}
                   onChange={(e) => setPropForm({ ...propForm, price: e.target.value })}
-                  className="px-3 py-2 border border-[#e8dfc8] rounded text-sm"
+                  className={inputCls}
                 />
                 <input
                   placeholder="Plot Size (e.g., 100 - 250 Sq. Yd.)"
                   value={propForm.plot_size}
                   onChange={(e) => setPropForm({ ...propForm, plot_size: e.target.value })}
-                  className="px-3 py-2 border border-[#e8dfc8] rounded text-sm"
+                  className={inputCls}
                 />
                 <input
                   placeholder="Tag (e.g., JDA & RERA Approved)"
                   value={propForm.tag}
                   onChange={(e) => setPropForm({ ...propForm, tag: e.target.value })}
-                  className="px-3 py-2 border border-[#e8dfc8] rounded text-sm"
+                  className={inputCls}
                 />
                 <select
                   value={propForm.status}
                   onChange={(e) => setPropForm({ ...propForm, status: e.target.value })}
-                  className="px-3 py-2 border border-[#e8dfc8] rounded text-sm bg-white"
+                  className={inputCls}
                 >
                   <option value="Available">Available</option>
                   <option value="Upcoming">Upcoming</option>
@@ -726,37 +756,37 @@ export default function AdminPage() {
                   placeholder="Type (e.g., Residential Plot)"
                   value={propForm.type}
                   onChange={(e) => setPropForm({ ...propForm, type: e.target.value })}
-                  className="px-3 py-2 border border-[#e8dfc8] rounded text-sm"
+                  className={inputCls}
                 />
                 <input
                   placeholder="RERA Number"
                   value={propForm.rera_number}
                   onChange={(e) => setPropForm({ ...propForm, rera_number: e.target.value })}
-                  className="px-3 py-2 border border-[#e8dfc8] rounded text-sm"
+                  className={inputCls}
                 />
                 <input
                   placeholder="Road Width (e.g., 40 ft)"
                   value={propForm.road_width}
                   onChange={(e) => setPropForm({ ...propForm, road_width: e.target.value })}
-                  className="px-3 py-2 border border-[#e8dfc8] rounded text-sm"
+                  className={inputCls}
                 />
                 <input
                   placeholder="Possession (e.g., Immediate)"
                   value={propForm.possession}
                   onChange={(e) => setPropForm({ ...propForm, possession: e.target.value })}
-                  className="px-3 py-2 border border-[#e8dfc8] rounded text-sm"
+                  className={inputCls}
                 />
                 <input
                   placeholder="Custom URL Slug (optional)"
                   value={propForm.slug}
                   onChange={(e) => setPropForm({ ...propForm, slug: e.target.value })}
-                  className="px-3 py-2 border border-[#e8dfc8] rounded text-sm"
+                  className={inputCls}
                 />
                 <input
                   placeholder="Google Maps URL"
                   value={propForm.map_url}
                   onChange={(e) => setPropForm({ ...propForm, map_url: e.target.value })}
-                  className="px-3 py-2 border border-[#e8dfc8] rounded text-sm"
+                  className={inputCls}
                 />
               </div>
 
@@ -765,9 +795,9 @@ export default function AdminPage() {
                   placeholder="Cover Image URL (or upload a photo)"
                   value={propForm.image_url}
                   onChange={(e) => setPropForm({ ...propForm, image_url: e.target.value })}
-                  className="flex-1 min-w-[240px] px-3 py-2 border border-[#e8dfc8] rounded text-sm"
+                  className={`${inputCls} flex-1 min-w-[240px]`}
                 />
-                <label className="inline-flex items-center gap-2 px-4 py-2 bg-[#F0E8D6] text-[#1A1208] rounded text-sm font-semibold cursor-pointer hover:bg-[#e8dfc8] transition">
+                <label className="inline-flex items-center gap-2 px-4 py-2.5 bg-white/[0.06] border border-white/15 text-slate-200 rounded-xl text-xs font-semibold cursor-pointer hover:border-[#D4AF37]/50 transition">
                   <Upload className="w-4 h-4"/>
                   {uploading ? 'Uploading...' : 'Upload Photo'}
                   <input
@@ -781,96 +811,98 @@ export default function AdminPage() {
               </div>
 
               <input
-                placeholder="Amenities (comma-separated: Gated Entry, Park, 24x7 Security)"
+                placeholder="Amenities (comma-separated: Gated Entry, Park, Underground Electrification)"
                 value={propForm.amenities}
                 onChange={(e) => setPropForm({ ...propForm, amenities: e.target.value })}
-                className="w-full px-3 py-2 border border-[#e8dfc8] rounded text-sm"
+                className={inputCls}
               />
               <textarea
                 rows={4}
                 placeholder="Property description & highlights (or click Generate with AI above)"
                 value={propForm.description}
                 onChange={(e) => setPropForm({ ...propForm, description: e.target.value })}
-                className="w-full px-3 py-2 border border-[#e8dfc8] rounded text-sm"
+                className={inputCls}
               />
 
               <button
                 type="submit"
-                className="bg-[#C9A84C] text-[#1A1208] font-semibold px-6 py-2.5 rounded hover:bg-[#A07830] hover:text-white transition"
+                className="bg-gradient-to-r from-[#E5C76B] to-[#C49B2A] text-[#07090D] font-semibold px-6 py-2.5 rounded-xl text-sm hover:brightness-110 transition"
               >
                 {editingPropertyId ? 'Update Property' : 'Publish Property'}
               </button>
             </form>
 
             {socialKit && (
-              <div className="bg-[#F0E8D6]/70 border border-[#C9A84C] rounded-lg p-5 space-y-4">
+              <div className="rounded-2xl border border-[#D4AF37]/40 bg-[#D4AF37]/[0.06] p-5 space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-base font-serif text-[#1A1208] inline-flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-[#A07830]"/> AI Social Media Copy Kit
+                  <h3 className="text-sm font-semibold text-[#E5C76B] inline-flex items-center gap-2">
+                    <Sparkles className="w-4 h-4"/> AI Social Media Copy Kit
                   </h3>
                   <button
                     type="button"
                     onClick={() => setSocialKit(null)}
-                    className="text-xs text-[#7A6A50] hover:text-[#1A1208]"
+                    className="text-xs text-slate-400 hover:text-white"
                   >
                     Dismiss
                   </button>
                 </div>
 
                 <div className="grid md:grid-cols-3 gap-4">
-                  <div className="bg-white border border-[#e8dfc8] rounded p-4 flex flex-col gap-3">
+                  <div className="rounded-xl bg-[#0D1117] border border-white/10 p-4 space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold uppercase text-[#1e8449]">WhatsApp (Hinglish)</span>
+                      <span className="text-[11px] font-bold uppercase text-emerald-300">
+                        WhatsApp (Hinglish)
+                      </span>
                       <div className="flex items-center gap-2">
                         <a
-                          href={`[https://wa.me/?text=$](https://wa.me/?text=$){encodeURIComponent(socialKit.whatsapp_hinglish)}`}
+                          href={`https://wa.me/?text=${encodeURIComponent(socialKit.whatsapp_hinglish)}`}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-xs text-[#25D366] font-semibold hover:underline"
+                          className="text-xs text-emerald-400 hover:underline"
                         >
                           Send
                         </a>
                         <button
                           type="button"
                           onClick={() => handleCopyText('wa', socialKit.whatsapp_hinglish)}
-                          className="inline-flex items-center gap-1 text-xs px-2 py-1 border border-[#e8dfc8] rounded"
+                          className="inline-flex items-center gap-1 text-xs px-2 py-1 border border-white/15 rounded-lg text-slate-200"
                         >
                           {copiedKey === 'wa' ? <Check className="w-3 h-3"/> : <Copy className="w-3 h-3"/>}
                           {copiedKey === 'wa' ? 'Copied' : 'Copy'}
                         </button>
                       </div>
                     </div>
-                    <p className="text-xs text-[#3A2E1E] whitespace-pre-line">{socialKit.whatsapp_hinglish}</p>
+                    <p className="text-xs text-slate-300 whitespace-pre-line">{socialKit.whatsapp_hinglish}</p>
                   </div>
 
-                  <div className="bg-white border border-[#e8dfc8] rounded p-4 flex flex-col gap-3">
+                  <div className="rounded-xl bg-[#0D1117] border border-white/10 p-4 space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold uppercase text-[#1877F2]">Facebook Post</span>
+                      <span className="text-[11px] font-bold uppercase text-sky-400">Facebook Post</span>
                       <button
                         type="button"
                         onClick={() => handleCopyText('fb', socialKit.facebook_post)}
-                        className="inline-flex items-center gap-1 text-xs px-2 py-1 border border-[#e8dfc8] rounded"
+                        className="inline-flex items-center gap-1 text-xs px-2 py-1 border border-white/15 rounded-lg text-slate-200"
                       >
                         {copiedKey === 'fb' ? <Check className="w-3 h-3"/> : <Copy className="w-3 h-3"/>}
                         {copiedKey === 'fb' ? 'Copied' : 'Copy'}
                       </button>
                     </div>
-                    <p className="text-xs text-[#3A2E1E] whitespace-pre-line">{socialKit.facebook_post}</p>
+                    <p className="text-xs text-slate-300 whitespace-pre-line">{socialKit.facebook_post}</p>
                   </div>
 
-                  <div className="bg-white border border-[#e8dfc8] rounded p-4 flex flex-col gap-3">
+                  <div className="rounded-xl bg-[#0D1117] border border-white/10 p-4 space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold uppercase text-[#A07830]">Instagram Caption</span>
+                      <span className="text-[11px] font-bold uppercase text-[#E5C76B]">Instagram Caption</span>
                       <button
                         type="button"
                         onClick={() => handleCopyText('ig', socialKit.instagram_caption)}
-                        className="inline-flex items-center gap-1 text-xs px-2 py-1 border border-[#e8dfc8] rounded"
+                        className="inline-flex items-center gap-1 text-xs px-2 py-1 border border-white/15 rounded-lg text-slate-200"
                       >
                         {copiedKey === 'ig' ? <Check className="w-3 h-3"/> : <Copy className="w-3 h-3"/>}
                         {copiedKey === 'ig' ? 'Copied' : 'Copy'}
                       </button>
                     </div>
-                    <p className="text-xs text-[#3A2E1E] whitespace-pre-line">{socialKit.instagram_caption}</p>
+                    <p className="text-xs text-slate-300 whitespace-pre-line">{socialKit.instagram_caption}</p>
                   </div>
                 </div>
               </div>
@@ -880,42 +912,42 @@ export default function AdminPage() {
               {properties.map((p) => (
                 <div
                   key={p.id}
-                  className="bg-white border border-[#e8dfc8] rounded-lg p-4 flex flex-col justify-between gap-3 shadow-sm"
+                  className="rounded-2xl border border-white/10 bg-[#0D1117] p-4 flex flex-col justify-between gap-4"
                 >
-                  <div className="flex gap-3">
+                  <div className="flex gap-3.5">
                     {p.image_url && (
                       <img
                         src={p.image_url}
                         alt={p.name}
-                        className="w-24 h-20 object-cover rounded border border-[#e8dfc8] shrink-0"
+                        className="w-24 h-20 object-cover rounded-xl border border-white/10 shrink-0"
                       />
                     )}
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-semibold text-[#1A1208] truncate">{p.name}</h3>
+                        <h3 className="font-semibold text-white truncate">{p.name}</h3>
                         <span
-                          className={`text-[11px] px-2 py-0.5 rounded font-semibold shrink-0 ${
+                          className={`text-[10px] px-2 py-0.5 rounded-full font-semibold shrink-0 ${
                             p.status === 'Sold'
-                              ? 'bg-red-50 text-red-700'
-                              : 'bg-green-50 text-green-700'
+                              ? 'bg-rose-500/15 text-rose-300 border border-rose-400/30'
+                              : 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30'
                           }`}
                         >
                           {p.status || 'Available'}
                         </span>
                       </div>
-                      <p className="text-xs text-[#7A6A50] truncate">{p.location}</p>
-                      <p className="text-sm font-bold text-[#1A1208] mt-1">
-                        {p.price || 'Price on Request'}
+                      <p className="text-xs text-slate-400 truncate mt-0.5">{p.location}</p>
+                      <p className="text-sm font-semibold text-[#E5C76B] mt-1.5">
+                        {p.price || 'On Request'}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#F0E8D6]">
+                  <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-white/10">
                     <a
                       href={getWhatsAppShareUrl(p)}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-xs bg-[#25D366] text-white px-2.5 py-1.5 rounded font-semibold hover:brightness-95"
+                      className="inline-flex items-center gap-1 text-xs bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 px-2.5 py-1.5 rounded-lg font-medium"
                     >
                       <MessageCircle className="w-3.5 h-3.5"/> WhatsApp
                     </a>
@@ -923,25 +955,25 @@ export default function AdminPage() {
                       href={getFacebookShareUrl(p)}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-xs bg-[#1877F2] text-white px-2.5 py-1.5 rounded font-semibold hover:brightness-95"
+                      className="inline-flex items-center gap-1 text-xs bg-sky-500/15 border border-sky-400/30 text-sky-300 px-2.5 py-1.5 rounded-lg font-medium"
                     >
                       <Share2 className="w-3.5 h-3.5"/> Facebook
                     </a>
                     <button
                       onClick={() => handleTogglePropertyStatus(p)}
-                      className="text-xs px-2.5 py-1.5 border border-[#e8dfc8] rounded hover:bg-[#FAF6EE]"
+                      className="text-xs px-2.5 py-1.5 border border-white/15 rounded-lg text-slate-300 hover:text-white"
                     >
                       Mark {p.status === 'Sold' ? 'Available' : 'Sold'}
                     </button>
                     <button
                       onClick={() => handleEditProperty(p)}
-                      className="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 border border-[#e8dfc8] rounded hover:bg-[#FAF6EE]"
+                      className="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 border border-white/15 rounded-lg text-slate-300 hover:text-white"
                     >
                       <Edit3 className="w-3.5 h-3.5"/> Edit
                     </button>
                     <button
                       onClick={() => handleDeleteProperty(p.id)}
-                      className="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 text-red-700 border border-red-200 rounded hover:bg-red-50 ml-auto"
+                      className="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 text-rose-300 border border-rose-400/30 rounded-lg ml-auto hover:bg-rose-500/10"
                     >
                       <Trash2 className="w-3.5 h-3.5"/>
                     </button>
@@ -957,12 +989,12 @@ export default function AdminPage() {
           <div className="space-y-8">
             <form
               onSubmit={handleSaveBlog}
-              className="bg-white border border-[#e8dfc8] rounded-lg p-6 shadow-sm space-y-4"
+              className="rounded-2xl border border-white/10 bg-[#0D1117] p-6 space-y-4"
             >
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-serif text-[#1A1208] inline-flex items-center gap-2">
-                  <Plus className="w-4 h-4 text-[#A07830]"/>
-                  {editingBlogId ? 'Edit Blog Post' : 'Add Blog / Market Update'}
+                <h2 className="text-lg font-semibold text-white inline-flex items-center gap-2">
+                  <Plus className="w-4 h-4 text-[#D4AF37]"/>
+                  {editingBlogId ? 'Edit Article' : 'Publish Blog / Market Guide'}
                 </h2>
                 {editingBlogId && (
                   <button
@@ -971,43 +1003,43 @@ export default function AdminPage() {
                       setEditingBlogId(null);
                       setBlogForm(emptyBlog);
                     }}
-                    className="inline-flex items-center gap-1 text-xs text-[#7A6A50]"
+                    className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-white"
                   >
-                    <X className="w-3.5 h-3.5"/> Cancel Edit
+                    <X className="w-3.5 h-3.5"/> Cancel
                   </button>
                 )}
               </div>
 
-              <div className="flex flex-wrap gap-2 p-3 rounded bg-[#FAF6EE] border border-[#e8dfc8]">
+              <div className="flex flex-wrap gap-2.5 p-3.5 rounded-xl bg-white/[0.03] border border-[#D4AF37]/30">
                 <input
-                  placeholder='AI Blog Topic (e.g., "Ring Road growth near Tonk Road & Mahindra SEZ")'
+                  placeholder='AI Blog Topic (e.g., "Ring Road corridor outlook in Jaipur")'
                   value={aiBlogTopic}
                   onChange={(e) => setAiBlogTopic(e.target.value)}
-                  className="flex-1 min-w-[240px] px-3 py-2 border border-[#e8dfc8] rounded bg-white text-sm"
+                  className={`${inputCls} flex-1 min-w-[240px]`}
                 />
                 <button
                   type="button"
                   disabled={aiBlogLoading}
                   onClick={handleGenerateBlogDraft}
-                  className="inline-flex items-center gap-1.5 bg-[#1A1208] text-[#C9A84C] px-4 py-2 rounded text-xs font-semibold hover:bg-[#3A2E1E] transition disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 bg-[#D4AF37] text-[#07090D] px-4 py-2 rounded-xl text-xs font-semibold hover:bg-[#E5C76B] transition disabled:opacity-60"
                 >
                   <Sparkles className="w-3.5 h-3.5"/>
                   {aiBlogLoading ? 'Drafting...' : 'Draft Blog with AI'}
                 </button>
               </div>
 
-              <div className="grid md:grid-cols-3 gap-4">
+              <div className="grid md:grid-cols-3 gap-3.5">
                 <input
                   required
                   placeholder="Post Title *"
                   value={blogForm.title}
                   onChange={(e) => setBlogForm({ ...blogForm, title: e.target.value })}
-                  className="md:col-span-2 px-3 py-2 border border-[#e8dfc8] rounded text-sm"
+                  className={`${inputCls} md:col-span-2`}
                 />
                 <select
                   value={blogForm.status}
                   onChange={(e) => setBlogForm({ ...blogForm, status: e.target.value })}
-                  className="px-3 py-2 border border-[#e8dfc8] rounded text-sm bg-white"
+                  className={inputCls}
                 >
                   <option value="published">Published</option>
                   <option value="draft">Draft</option>
@@ -1016,19 +1048,19 @@ export default function AdminPage() {
                   placeholder="Category"
                   value={blogForm.category}
                   onChange={(e) => setBlogForm({ ...blogForm, category: e.target.value })}
-                  className="px-3 py-2 border border-[#e8dfc8] rounded text-sm"
+                  className={inputCls}
                 />
                 <input
                   placeholder="Date Label (e.g., Dec 2026)"
                   value={blogForm.date_label}
                   onChange={(e) => setBlogForm({ ...blogForm, date_label: e.target.value })}
-                  className="px-3 py-2 border border-[#e8dfc8] rounded text-sm"
+                  className={inputCls}
                 />
                 <input
-                  placeholder="Read Time (e.g., 3 min read)"
+                  placeholder="Read Time (e.g., 4 min read)"
                   value={blogForm.read_time}
                   onChange={(e) => setBlogForm({ ...blogForm, read_time: e.target.value })}
-                  className="px-3 py-2 border border-[#e8dfc8] rounded text-sm"
+                  className={inputCls}
                 />
               </div>
 
@@ -1037,9 +1069,9 @@ export default function AdminPage() {
                   placeholder="Cover Image URL"
                   value={blogForm.img}
                   onChange={(e) => setBlogForm({ ...blogForm, img: e.target.value })}
-                  className="flex-1 min-w-[240px] px-3 py-2 border border-[#e8dfc8] rounded text-sm"
+                  className={`${inputCls} flex-1 min-w-[240px]`}
                 />
-                <label className="inline-flex items-center gap-2 px-4 py-2 bg-[#F0E8D6] text-[#1A1208] rounded text-sm font-semibold cursor-pointer">
+                <label className="inline-flex items-center gap-2 px-4 py-2.5 bg-white/[0.06] border border-white/15 text-slate-200 rounded-xl text-xs font-semibold cursor-pointer">
                   <Upload className="w-4 h-4"/>
                   {uploading ? 'Uploading...' : 'Upload Cover'}
                   <input
@@ -1056,25 +1088,25 @@ export default function AdminPage() {
                 placeholder="Short excerpt"
                 value={blogForm.excerpt}
                 onChange={(e) => setBlogForm({ ...blogForm, excerpt: e.target.value })}
-                className="w-full px-3 py-2 border border-[#e8dfc8] rounded text-sm"
+                className={inputCls}
               />
               <textarea
                 rows={6}
                 placeholder="Full article content"
                 value={blogForm.content}
                 onChange={(e) => setBlogForm({ ...blogForm, content: e.target.value })}
-                className="w-full px-3 py-2 border border-[#e8dfc8] rounded text-sm"
+                className={inputCls}
               />
               <input
                 placeholder="Tags (comma-separated: JDA, Ring Road, Jaipur)"
                 value={blogForm.tags}
                 onChange={(e) => setBlogForm({ ...blogForm, tags: e.target.value })}
-                className="w-full px-3 py-2 border border-[#e8dfc8] rounded text-sm"
+                className={inputCls}
               />
 
               <button
                 type="submit"
-                className="bg-[#C9A84C] text-[#1A1208] font-semibold px-6 py-2.5 rounded hover:bg-[#A07830] hover:text-white transition"
+                className="bg-gradient-to-r from-[#E5C76B] to-[#C49B2A] text-[#07090D] font-semibold px-6 py-2.5 rounded-xl text-sm hover:brightness-110 transition"
               >
                 {editingBlogId ? 'Update Post' : 'Save Post'}
               </button>
@@ -1084,25 +1116,28 @@ export default function AdminPage() {
               {blogs.map((b) => (
                 <div
                   key={b.id}
-                  className="bg-white border border-[#e8dfc8] rounded-lg p-4 flex flex-wrap items-center justify-between gap-3"
+                  className="rounded-2xl border border-white/10 bg-[#0D1117] p-4 flex flex-wrap items-center justify-between gap-3"
                 >
                   <div className="min-w-0 flex-1">
-                    <span className="text-[11px] uppercase font-semibold text-[#A07830]">
+                    <span className="text-[10px] uppercase tracking-wider font-semibold text-[#D4AF37]">
                       {b.category} · {b.status}
                     </span>
-                    <h3 className="font-semibold text-[#1A1208]">{b.title}</h3>
-                    <p className="text-xs text-[#7A6A50] truncate">{b.excerpt}</p>
+                    <h3 className="font-semibold text-white">{b.title}</h3>
+                    <p className="text-xs text-slate-400 truncate">{b.excerpt}</p>
                   </div>
                   <div className="flex items-center gap-2">
+                    <Link className="inline-flex items-center gap-1 text-xs px-3 py-1.5 border border-white/15 rounded-lg text-slate-300 hover:text-[#E5C76B]" href={`/blog/${b.slug}`}>
+                      <ExternalLink className="w-3.5 h-3.5"/> View
+                    </Link>
                     <button
                       onClick={() => handleEditBlog(b)}
-                      className="inline-flex items-center gap-1 text-xs px-3 py-1.5 border border-[#e8dfc8] rounded hover:bg-[#FAF6EE]"
+                      className="inline-flex items-center gap-1 text-xs px-3 py-1.5 border border-white/15 rounded-lg text-slate-300 hover:text-white"
                     >
                       <Edit3 className="w-3.5 h-3.5"/> Edit
                     </button>
                     <button
                       onClick={() => handleDeleteBlog(b.id)}
-                      className="inline-flex items-center gap-1 text-xs px-3 py-1.5 text-red-700 border border-red-200 rounded hover:bg-red-50"
+                      className="inline-flex items-center gap-1 text-xs px-3 py-1.5 text-rose-300 border border-rose-400/30 rounded-lg hover:bg-rose-500/10"
                     >
                       <Trash2 className="w-3.5 h-3.5"/>
                     </button>
@@ -1115,28 +1150,32 @@ export default function AdminPage() {
 
         {/* LEADS TAB */}
         {tab === 'leads' && (
-          <div className="bg-white border border-[#e8dfc8] rounded-lg overflow-hidden shadow-sm">
+          <div className="rounded-2xl border border-white/10 bg-[#0D1117] overflow-hidden">
             {leads.length === 0 ? (
-              <p className="p-8 text-center text-sm text-[#7A6A50]">No website leads yet.</p>
+              <p className="p-10 text-center text-sm text-slate-400">
+                No website leads captured yet. Enquiries submitted on the homepage or plot pages appear here live.
+              </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm text-left">
-                  <thead className="bg-[#FAF6EE] border-b border-[#e8dfc8] text-xs uppercase text-[#7A6A50]">
+                  <thead className="bg-white/[0.03] border-b border-white/10 text-[11px] uppercase tracking-wider text-slate-400">
                     <tr>
                       <th className="px-4 py-3">Name</th>
                       <th className="px-4 py-3">Phone</th>
                       <th className="px-4 py-3">Interest</th>
+                      <th className="px-4 py-3">Source</th>
                       <th className="px-4 py-3">Message</th>
                       <th className="px-4 py-3 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F0E8D6]">
+                  <tbody className="divide-y divide-white/5">
                     {leads.map((l) => (
                       <tr key={l.id}>
-                        <td className="px-4 py-3 font-medium text-[#1A1208]">{l.name}</td>
-                        <td className="px-4 py-3">{l.phone}</td>
-                        <td className="px-4 py-3 text-[#7A6A50]">{l.interest || '-'}</td>
-                        <td className="px-4 py-3 text-[#7A6A50] max-w-xs truncate">
+                        <td className="px-4 py-3 font-medium text-white">{l.name}</td>
+                        <td className="px-4 py-3 text-slate-300">{l.phone}</td>
+                        <td className="px-4 py-3 text-[#E5C76B]">{l.interest || '-'}</td>
+                        <td className="px-4 py-3 text-xs text-slate-400">{l.source || 'website'}</td>
+                        <td className="px-4 py-3 text-slate-400 max-w-xs truncate">
                           {l.message || '-'}
                         </td>
                         <td className="px-4 py-3 text-right space-x-2 whitespace-nowrap">
@@ -1144,13 +1183,13 @@ export default function AdminPage() {
                             href={getLeadWhatsAppUrl(l.phone, l.name)}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-xs bg-[#25D366] text-white px-2.5 py-1 rounded font-semibold"
+                            className="inline-flex items-center gap-1 text-xs bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 px-2.5 py-1.5 rounded-lg font-medium"
                           >
                             <MessageCircle className="w-3.5 h-3.5"/> Reply
                           </a>
                           <button
                             onClick={() => handleDeleteLead(l.id)}
-                            className="inline-flex items-center gap-1 text-xs px-2.5 py-1 text-red-700 border border-red-200 rounded"
+                            className="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 text-rose-300 border border-rose-400/30 rounded-lg"
                           >
                             <Trash2 className="w-3.5 h-3.5"/>
                           </button>

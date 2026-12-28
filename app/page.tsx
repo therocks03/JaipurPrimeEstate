@@ -1,127 +1,307 @@
-﻿import { Suspense } from 'react';
+import { Suspense } from 'react';
 import Link from 'next/link';
+import {
+  ArrowRight,
+  BookOpen,
+  Compass,
+  Layers,
+  Phone,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
+import Navbar from '@/components/Navbar';
 import SmartPropertySearch from '@/components/SmartPropertySearch';
+import FinancialAndStampCalculator from '@/components/FinancialAndStampCalculator';
+import AiAdvisorWidget from '@/components/AiAdvisorWidget';
+import LeadCaptureForm from '@/components/LeadCaptureForm';
 
-async function LivePropertiesAndNews() {
+const CORRIDORS = [
+  {
+    name: 'Tonk Road Belt',
+    focus: 'Airport connectivity, established townships & steady residential growth.',
+  },
+  {
+    name: 'Ajmer Road & SEZ',
+    focus: 'High commercial momentum anchored by Mahindra SEZ & highway access.',
+  },
+  {
+    name: 'Jaipur Ring Road',
+    focus: 'Strategic perimeter corridor linking major highways for long-term investors.',
+  },
+  {
+    name: 'Kota & Bhilwara Corridors',
+    focus: 'Accessible entry pricing for plotted investments & plotted community layouts.',
+  },
+];
+
+async function LiveDataSections() {
   const supabase = await createClient();
 
   const [{ data: properties }, { data: blogs }] = await Promise.all([
     supabase
       .from('properties')
-      .select('id, slug, name, type, price, plot_size, location, tag, image_url')
+      .select('id, slug, name, type, price, plot_size, location, tag, road_width, possession, image_url')
       .neq('status', 'Sold')
       .order('created_at', { ascending: false }),
     supabase
       .from('blogs')
-      .select('*')
+      .select('id, slug, title, category, author, read_time, date_label, img, excerpt')
       .eq('status', 'published')
       .order('created_at', { ascending: false })
       .limit(3),
   ]);
 
+  const safeProperties = properties || [];
+  const safeBlogs = blogs || [];
+
   return (
     <>
-      <SmartPropertySearch initialProperties={properties || []} />
+      <SmartPropertySearch initialProperties={safeProperties}/>
 
-      {/* Latest News & Blogs */}
-      <section id="news" className="bg-[#F0E8D6]/60 py-16 px-4 border-t border-[#e8dfc8]">
-        <div className="max-w-6xl mx-auto">
-          <p className="text-xs uppercase tracking-widest text-[#A07830] font-semibold">Market Updates</p>
-          <h2 className="text-3xl font-serif text-[#1A1208] mt-1 mb-8">Jaipur Real Estate News &amp; Guides</h2>
+      {/* Growth Corridors Overview */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 border-t border-white/10">
+        <div className="mb-8">
+          <p className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.2em] text-[#D4AF37] font-semibold">
+            <Compass className="w-3.5 h-3.5"/>
+            Jaipur Land Intelligence
+          </p>
+          <h2 className="text-3xl font-semibold tracking-tight text-white mt-2">
+            High-Intent Growth Corridors
+          </h2>
+        </div>
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {CORRIDORS.map((c) => (
+            <div
+              key={c.name}
+              className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 hover:border-[#D4AF37]/40 transition"
+            >
+              <Layers className="w-5 h-5 text-[#D4AF37] mb-3"/>
+              <h3 className="text-sm font-semibold text-white">{c.name}</h3>
+              <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">{c.focus}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <FinancialAndStampCalculator/>
+
+      <AiAdvisorWidget properties={safeProperties.map((p) => ({
+          id: p.id,
+          slug: p.slug,
+          name: p.name,
+          location: p.location,
+          price: p.price,
+        }))}
+      />
+
+      {/* Live Market Insights / Blogs */}
+      <section id="insights" className="max-w-7xl mx-auto px-4 sm:px-6 py-20 border-t border-white/10">
+        <div className="mb-8">
+          <p className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.2em] text-[#D4AF37] font-semibold">
+            <BookOpen className="w-3.5 h-3.5"/>
+            Market Intelligence
+          </p>
+          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white mt-2">
+            Jaipur Real Estate News &amp; Guides
+          </h2>
+        </div>
+
+        {safeBlogs.length === 0 ? (
+          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-10 text-center text-sm text-slate-400">
+            No published insights yet. Draft your first article with AI inside{' '}
+            <Link className="text-[#E5C76B] underline" href="/admin">
+              /admin
+            </Link>
+            .
+          </div>
+        ) : (
           <div className="grid md:grid-cols-3 gap-6">
-            {(blogs || []).map((b) => (
-              <article key={b.id} className="bg-white border border-[#e8dfc8] rounded p-5 flex flex-col">
-                <span className="text-xs font-semibold text-[#A07830] uppercase">{b.category}</span>
-                <h3 className="text-lg font-semibold text-[#1A1208] mt-2">{b.title}</h3>
-                <p className="text-sm text-[#7A6A50] mt-2 flex-1 line-clamp-3">{b.excerpt}</p>
-                <div className="mt-4 pt-3 border-t border-[#F0E8D6] text-xs text-[#7A6A50] flex justify-between">
-                  <span>{b.author}</span>
-                  <span>{b.date_label || b.read_time}</span>
+            {safeBlogs.map((b) => (
+              <Link className="group rounded-2xl border border-white/10 bg-[#0D1117] overflow-hidden hover:border-[#D4AF37]/40 transition flex flex-col" href={`/blog/${b.slug}`} key={b.id}>
+                {b.img && (
+                  <div className="h-44 overflow-hidden bg-[#131922]">
+                    <img
+                      src={b.img}
+                      alt={b.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                    />
+                  </div>
+                )}
+                <div className="p-5 flex-1 flex flex-col">
+                  <span className="text-[10px] uppercase tracking-widest font-semibold text-[#D4AF37]">
+                    {b.category || 'Market Guide'}
+                  </span>
+                  <h3 className="text-base font-semibold text-white group-hover:text-[#E5C76B] transition mt-2">
+                    {b.title}
+                  </h3>
+                  <p className="text-xs text-slate-400 mt-2 line-clamp-3 leading-relaxed flex-1">
+                    {b.excerpt}
+                  </p>
+                  <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-500">
+                    <span>{b.date_label || b.read_time || 'Guide'}</span>
+                    <span className="inline-flex items-center gap-1 text-[#E5C76B]">
+                      Read <ArrowRight className="w-3 h-3"/>
+                    </span>
+                  </div>
                 </div>
-              </article>
+              </Link>
             ))}
           </div>
-        </div>
+        )}
       </section>
     </>
   );
 }
 
-function ListingsFallback() {
+function LiveSectionFallback() {
   return (
-    <section id="properties" className="max-w-6xl mx-auto px-4 py-16 text-center text-sm text-[#7A6A50]">
-      Loading live listings...
+    <section id="properties" className="max-w-7xl mx-auto px-4 sm:px-6 py-20">
+      <div className="grid md:grid-cols-3 gap-6">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="h-80 rounded-2xl border border-white/10 bg-white/[0.02] animate-pulse" />
+        ))}
+      </div>
     </section>
   );
 }
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-[#FAF6EE] text-[#3A2E1E]">
-      {/* Header */}
-      <header className="bg-[#1A1208] text-white sticky top-0 z-50 border-b border-[#C9A84C]/30">
-        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
-          <Link className="text-2xl font-serif text-[#C9A84C] tracking-wide" href="/">
-            Jaipur PrimeEstate
-          </Link>
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
-            <a href="#properties" className="hover:text-[#C9A84C] transition">Properties</a>
-            <a href="#news" className="hover:text-[#C9A84C] transition">News &amp; Guides</a>
-            <Link className="text-xs px-3 py-1.5 border border-[#C9A84C]/50 rounded text-[#C9A84C] hover:bg-[#C9A84C] hover:text-[#1A1208] transition" href="/admin">
-              Admin
-            </Link>
-            <a
-              href="[https://wa.me/917054133390?text=Hi%20Jaipur%20PrimeEstate%2C%20I%20am%20interested%20in%20JDA%20approved%20plots](https://wa.me/917054133390?text=Hi%20Jaipur%20PrimeEstate%2C%20I%20am%20interested%20in%20JDA%20approved%20plots)."
-              target="_blank"
-              rel="noreferrer"
-              className="bg-[#25D366] text-white px-4 py-2 rounded font-semibold hover:brightness-95 transition"
-            >
-              WhatsApp Us
-            </a>
-          </nav>
-        </div>
-      </header>
+    <div className="min-h-screen bg-[#07090D] text-slate-100">
+      <Navbar/>
 
-      {/* Hero */}
-      <section className="bg-[#1A1208] text-white py-20 px-4 border-b-4 border-[#C9A84C]">
-        <div className="max-w-4xl mx-auto text-center">
-          <span className="inline-block text-xs uppercase tracking-[0.2em] text-[#C9A84C] mb-3 font-semibold">
-            JDA &amp; RERA Approved Properties in Jaipur
-          </span>
-          <h1 className="text-4xl md:text-5xl font-serif font-semibold mb-5 leading-tight">
-            Verified Residential &amp; Township Plots Across Jaipur
-          </h1>
-          <p className="text-[#D8CCB8] max-w-2xl mx-auto mb-8 text-base">
-            Transparent documentation, prime highway corridors, and direct site visits with Mr. Kedar Kholiya.
-          </p>
-          <div className="flex flex-wrap justify-center gap-4">
-            <a
-              href="#properties"
-              className="bg-[#C9A84C] text-[#1A1208] px-6 py-3 rounded font-semibold hover:bg-[#A07830] hover:text-white transition"
-            >
-              Explore Live Listings
-            </a>
-            <a
-              href="[https://wa.me/917054133390](https://wa.me/917054133390)"
-              target="_blank"
-              rel="noreferrer"
-              className="border border-white/30 px-6 py-3 rounded font-semibold hover:bg-white/10 transition"
-            >
-              Book a Site Visit
-            </a>
+      {/* Futuristic Obsidian Architectural Hero */}
+      <section
+        className="relative overflow-hidden border-b border-white/10"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 70% 20%, rgba(212,175,55,0.16), transparent 42%), radial-gradient(circle at 18% 70%, rgba(56,189,248,0.10), transparent 40%), linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)',
+          backgroundSize: '100% 100%, 100% 100%, 48px 48px, 48px 48px',
+        }}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-20 sm:py-28 grid lg:grid-cols-12 gap-12 items-center">
+          <div className="lg:col-span-7 space-y-6">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3.5 py-1.5 text-[11px] uppercase tracking-[0.2em] font-semibold text-[#E5C76B]">
+              <Sparkles className="w-3.5 h-3.5"/>
+              AI-Powered Real Estate · Jaipur
+            </span>
+
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.08] text-white">
+              Precision-Verified{' '}
+              <span className="bg-gradient-to-r from-[#F5E199] via-[#D4AF37] to-[#B68D24] bg-clip-text text-transparent">
+                JDA &amp; RERA Plots
+              </span>{' '}
+              Across Jaipur.
+            </h1>
+
+            <p className="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
+              Search live township inventory in English or Hinglish, model registry day cash in seconds,
+              visualize home designs for empty land, and book direct site visits with Mr. Kedar Kholiya.
+            </p>
+
+            <div className="flex flex-wrap gap-3.5 pt-2">
+              <a
+                href="#properties"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#E5C76B] to-[#C49B2A] text-[#07090D] font-semibold text-sm hover:brightness-110 transition shadow-lg shadow-[#D4AF37]/15"
+              >
+                Explore Live Plots <ArrowRight className="w-4 h-4"/>
+              </a>
+              <a
+                href="#advisor"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl border border-white/15 bg-white/[0.04] text-white font-semibold text-sm hover:border-[#D4AF37]/50 hover:text-[#E5C76B] transition"
+              >
+                Ask AI Advisor
+              </a>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5">
+            <div className="rounded-3xl border border-white/15 bg-[#0D1117]/80 backdrop-blur-xl p-6 space-y-5 shadow-2xl shadow-black/60">
+              <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                <span className="text-xs uppercase tracking-[0.2em] text-slate-400">Platform Stack</span>
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  Live Inventory
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-4">
+                  <ShieldCheck className="w-5 h-5 text-emerald-400 mb-2"/>
+                  <p className="text-sm font-semibold text-white">Document First</p>
+                  <p className="text-[11px] text-slate-400 mt-1">JDA patta &amp; RERA verification workflows</p>
+                </div>
+                <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-4">
+                  <Sparkles className="w-5 h-5 text-[#D4AF37] mb-2"/>
+                  <p className="text-sm font-semibold text-white">AI Discovery</p>
+                  <p className="text-[11px] text-slate-400 mt-1">English &amp; Hinglish plot matching</p>
+                </div>
+                <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-4">
+                  <Compass className="w-5 h-5 text-sky-400 mb-2"/>
+                  <p className="text-sm font-semibold text-white">Plot-to-Home</p>
+                  <p className="text-[11px] text-slate-400 mt-1">3 tailored build concepts per listing</p>
+                </div>
+                <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-4">
+                  <Phone className="w-5 h-5 text-[#E5C76B] mb-2"/>
+                  <p className="text-sm font-semibold text-white">Direct Visits</p>
+                  <p className="text-[11px] text-slate-400 mt-1">+91 7054133390 direct coordination</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <Suspense fallback={<ListingsFallback/>}>
-        <LivePropertiesAndNews/>
+      <Suspense fallback={<LiveSectionFallback/>}>
+        <LiveDataSections/>
       </Suspense>
 
-      {/* Footer */}
-      <footer className="bg-[#1A1208] text-[#D8CCB8] py-10 px-4 text-center text-sm">
-        <p className="text-[#C9A84C] font-serif text-xl mb-2">Jaipur PrimeEstate</p>
-        <p>JDA &amp; RERA Approved Plots in Jaipur · Call / WhatsApp: +91 7054133390</p>
+      {/* Steady Lead Capture Section */}
+      <section id="contact" className="max-w-7xl mx-auto px-4 sm:px-6 py-20 border-t border-white/10">
+        <div className="grid lg:grid-cols-12 gap-10 items-start">
+          <div className="lg:col-span-6 space-y-4">
+            <p className="text-xs uppercase tracking-[0.2em] text-[#D4AF37] font-semibold">
+              Direct Advisory
+            </p>
+            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
+              Plan Your Jaipur Site Visit With Transparent Guidance
+            </h2>
+            <p className="text-sm text-slate-400 leading-relaxed max-w-xl">
+              Share your budget, preferred corridor, and timeline. Mr. Kedar Kholiya&apos;s team will
+              shortlist verified JDA &amp; RERA approved options and walk you through layout maps and
+              documentation in person.
+            </p>
+            <div className="pt-2 space-y-2 text-sm text-slate-300">
+              <p>Direct Call / WhatsApp: <strong className="text-white">+91 7054133390</strong></p>
+              <p>Portal: <strong className="text-white">[www.jaipurprimeestate.com](https://www.jaipurprimeestate.com)</strong></p>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6">
+            <LeadCaptureForm source="homepage"/>
+          </div>
+        </div>
+      </section>
+
+      {/* Minimal Architectural Footer */}
+      <footer className="border-t border-white/10 bg-[#050608] py-12 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <div>
+            <p className="text-base font-semibold text-[#E5C76B]">Jaipur PrimeEstate</p>
+            <p className="text-xs text-slate-500 mt-1">
+              JDA &amp; RERA Approved Plots in Jaipur · Managed by Mr. Kedar Kholiya
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-5 text-xs text-slate-400">
+            <a href="#properties" className="hover:text-white">Inventory</a>
+            <a href="#calculator" className="hover:text-white">Calculator</a>
+            <a href="#advisor" className="hover:text-white">AI Advisor</a>
+            <Link className="hover:text-[#E5C76B]" href="/admin">Admin</Link>
+            <a href="tel:+917054133390" className="text-white font-medium">+91 7054133390</a>
+          </div>
+        </div>
       </footer>
     </div>
   );

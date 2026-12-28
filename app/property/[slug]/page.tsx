@@ -1,7 +1,11 @@
-﻿import { Suspense } from 'react';
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { ArrowLeft, MapPin, MessageCircle, Phone, ShieldCheck } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
+import Navbar from '@/components/Navbar';
+import LeadCaptureForm from '@/components/LeadCaptureForm';
+import PlotVisionPanel from '@/components/PlotVisionPanel';
 
 async function PropertyDetails({
   params,
@@ -19,128 +23,174 @@ async function PropertyDetails({
 
   if (!property) notFound();
 
+  const extraImages = Array.isArray(property.images)
+    ? property.images.filter((url: unknown): url is string => typeof url === 'string' && url.length > 0)
+    : [];
+
   const waMessage = encodeURIComponent(
-    `Hi Jaipur PrimeEstate, I am interested in "${property.name}" (${property.location}). Please share full details and site visit timings.`
+    `Hi Jaipur PrimeEstate, I am interested in "${property.name}" (${property.location || 'Jaipur'}). Please share approved layout details and site visit timings.`
   );
 
   return (
-    <>
-      <header className="bg-[#1A1208] text-white py-4 px-4">
-        <div className="max-w-5xl mx-auto flex items-center justify-between">
-          <Link href="/" className="text-xl font-serif text-[#C9A84C]">
-            ← Jaipur PrimeEstate
-          </Link>
-          <a
-            href={`https://wa.me/917054133390?text=${waMessage}`}
-            target="_blank"
-            rel="noreferrer"
-            className="bg-[#25D366] text-white text-sm px-4 py-2 rounded font-semibold"
-          >
-            WhatsApp for Site Visit
-          </a>
-        </div>
-      </header>
+    <main className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+      <Link className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-[#E5C76B] transition" href="/#properties">
+        <ArrowLeft className="w-3.5 h-3.5"/>
+        Back to All Listings
+      </Link>
 
-      <main className="max-w-5xl mx-auto px-4 py-10">
-        <div className="bg-white border border-[#e8dfc8] rounded overflow-hidden shadow-sm">
-          <img
-            src={property.image_url || 'https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=1200&q=80'}
-            alt={property.name}
-            className="w-full h-80 md:h-[420px] object-cover"
-          />
-
-          <div className="p-6 md:p-8">
-            <div className="flex flex-wrap items-center gap-2 mb-3">
-              {property.tag && (
-                <span className="bg-[#F0E8D6] text-[#A07830] text-xs font-bold px-3 py-1 rounded">
-                  {property.tag}
-                </span>
-              )}
-              <span className="bg-[#eafaf1] text-[#1e8449] text-xs font-bold px-3 py-1 rounded">
-                {property.status || 'Available'}
+      {/* Hero Visual */}
+      <div className="relative rounded-3xl overflow-hidden border border-white/10 bg-[#0D1117]">
+        <img
+          src={
+            property.image_url ||
+            'https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=1400&q=80'
+          }
+          alt={property.name}
+          className="w-full h-72 sm:h-[420px] object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#07090D] via-[#07090D]/25 to-transparent" />
+        <div className="absolute bottom-0 inset-x-0 p-6 sm:p-8">
+          <div className="flex flex-wrap items-center gap-2 mb-3">
+            {property.tag && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#07090D]/80 border border-[#D4AF37]/50 px-3 py-1 text-xs font-medium text-[#E5C76B]">
+                <ShieldCheck className="w-3.5 h-3.5"/>
+                {property.tag}
               </span>
-            </div>
-
-            <h1 className="text-3xl md:text-4xl font-serif text-[#1A1208]">{property.name}</h1>
-            <p className="text-[#7A6A50] mt-2 text-base">{property.location}</p>
-
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 my-6 p-4 bg-[#FAF6EE] rounded border border-[#e8dfc8]">
-              <div>
-                <p className="text-xs uppercase text-[#7A6A50]">Price</p>
-                <p className="font-bold text-[#1A1208] mt-1">{property.price || 'On Request'}</p>
-              </div>
-              <div>
-                <p className="text-xs uppercase text-[#7A6A50]">Plot Size</p>
-                <p className="font-bold text-[#1A1208] mt-1">{property.plot_size || '—'}</p>
-              </div>
-              <div>
-                <p className="text-xs uppercase text-[#7A6A50]">Possession</p>
-                <p className="font-bold text-[#1A1208] mt-1">{property.possession || 'Immediate'}</p>
-              </div>
-              <div>
-                <p className="text-xs uppercase text-[#7A6A50]">RERA / Type</p>
-                <p className="font-bold text-[#1A1208] mt-1">{property.rera_number || property.type}</p>
-              </div>
-            </div>
-
-            <h2 className="text-xl font-serif text-[#1A1208] mb-2">Overview</h2>
-            <p className="text-[#3A2E1E] leading-relaxed whitespace-pre-line">
-              {property.description}
-            </p>
-
-            {Array.isArray(property.amenities) && property.amenities.length > 0 && (
-              <div className="mt-8">
-                <h2 className="text-xl font-serif text-[#1A1208] mb-3">Amenities</h2>
-                <div className="flex flex-wrap gap-2">
-                  {property.amenities.map((a: string, i: number) => (
-                    <span
-                      key={i}
-                      className="text-sm bg-[#FAF6EE] border border-[#e8dfc8] px-3 py-1.5 rounded"
-                    >
-                      ✓ {a}
-                    </span>
-                  ))}
-                </div>
-              </div>
             )}
+            <span className="rounded-full bg-emerald-500/20 border border-emerald-400/30 px-3 py-1 text-xs font-semibold text-emerald-300">
+              {property.status || 'Available'}
+            </span>
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-semibold text-white tracking-tight">
+            {property.name}
+          </h1>
+          <p className="inline-flex items-center gap-1.5 text-sm text-slate-300 mt-2">
+            <MapPin className="w-4 h-4 text-[#D4AF37]"/>
+            {property.location || 'Jaipur'}
+          </p>
+        </div>
+      </div>
 
-            <div className="mt-8 pt-6 border-t border-[#e8dfc8] flex flex-wrap gap-3">
-              <a
-                href={`https://wa.me/917054133390?text=${waMessage}`}
-                target="_blank"
-                rel="noreferrer"
-                className="bg-[#25D366] text-white px-6 py-3 rounded font-semibold hover:brightness-95 transition"
-              >
-                💬 Enquire on WhatsApp
-              </a>
-              <a
-                href="tel:+917054133390"
-                className="bg-[#C9A84C] text-[#1A1208] px-6 py-3 rounded font-semibold hover:bg-[#A07830] hover:text-white transition"
-              >
-                📞 Call +91 7054133390
-              </a>
+      {/* Main Layout */}
+      <div className="grid lg:grid-cols-12 gap-8 items-start">
+        <div className="lg:col-span-8 space-y-8">
+          {/* Structured Specs */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+              <p className="text-[11px] uppercase tracking-wider text-slate-500">Price</p>
+              <p className="text-base font-semibold text-[#E5C76B] mt-1">
+                {property.price || 'On Request'}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+              <p className="text-[11px] uppercase tracking-wider text-slate-500">Plot Size</p>
+              <p className="text-base font-semibold text-white mt-1">
+                {property.plot_size || 'Flexible'}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+              <p className="text-[11px] uppercase tracking-wider text-slate-500">Road Width</p>
+              <p className="text-base font-semibold text-white mt-1">
+                {property.road_width || 'Standard'}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+              <p className="text-[11px] uppercase tracking-wider text-slate-500">Possession</p>
+              <p className="text-base font-semibold text-white mt-1">
+                {property.possession || 'Immediate'}
+              </p>
             </div>
           </div>
+
+          {/* Overview */}
+          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 space-y-3">
+            <h2 className="text-xl font-semibold text-white">Project Overview</h2>
+            <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-line">
+              {property.description || 'Contact Jaipur PrimeEstate for complete layout details and site visit scheduling.'}
+            </p>
+            {property.map_url && (
+              <div className="pt-2">
+                <a
+                  href={property.map_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E5C76B] hover:underline"
+                >
+                  <MapPin className="w-3.5 h-3.5"/>
+                  Open Location on Google Maps
+                </a>
+              </div>
+            )}
+          </div>
+
+          {/* Extra Gallery */}
+          {extraImages.length > 0 && (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {extraImages.map((imgUrl: string, idx: number) => (
+                <img
+                  key={idx}
+                  src={imgUrl}
+                  alt={`${property.name} photo ${idx + 1}`}
+                  className="w-full h-36 object-cover rounded-xl border border-white/10"
+                />
+              ))}
+            </div>
+          )}
+
+          {/* Amenities */}
+          {Array.isArray(property.amenities) && property.amenities.length > 0 && (
+            <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 space-y-4">
+              <h2 className="text-lg font-semibold text-white">Township Amenities</h2>
+              <div className="flex flex-wrap gap-2">
+                {property.amenities.map((amenity: string, idx: number) => (
+                  <span
+                    key={idx}
+                    className="text-xs px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-slate-200"
+                  >
+                    {amenity}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* AI Plot-to-Home & Buyer Verification */}
+          <PlotVisionPanel property={{ name: property.name, plot_size: property.plot_size, road_width: property.road_width, location: property.location, type: property.type, rera_number: property.rera_number }} />
         </div>
-      </main>
-    </>
+
+        {/* Sticky Steady Lead Capture Column */}
+        <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
+          <LeadCaptureForm defaultInterest={property.name} source={`property:${property.slug}`} title="Enquire About This Plot"/>
+
+          <div className="rounded-2xl border border-white/10 bg-[#0D1117] p-4 grid grid-cols-2 gap-2.5">
+            <a
+              href={`https://wa.me/917054133390?text=${waMessage}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold hover:bg-emerald-500/25 transition"
+            >
+              <MessageCircle className="w-3.5 h-3.5"/>
+              WhatsApp
+            </a>
+            <a
+              href="tel:+917054133390"
+              className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-white/[0.05] border border-white/15 text-white text-xs font-semibold hover:border-[#D4AF37]/50 transition"
+            >
+              <Phone className="w-3.5 h-3.5"/>
+              Call Now
+            </a>
+          </div>
+        </aside>
+      </div>
+    </main>
   );
 }
 
 function PropertyFallback() {
   return (
-    <>
-      <header className="bg-[#1A1208] text-white py-4 px-4">
-        <div className="max-w-5xl mx-auto flex items-center justify-between">
-          <Link href="/" className="text-xl font-serif text-[#C9A84C]">
-            ← Jaipur PrimeEstate
-          </Link>
-        </div>
-      </header>
-      <main className="max-w-5xl mx-auto px-4 py-16 text-center text-sm text-[#7A6A50]">
-        Loading property details...
-      </main>
-    </>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-20">
+      <div className="h-96 rounded-3xl border border-white/10 bg-white/[0.02] animate-pulse" />
+    </div>
   );
 }
 
@@ -150,9 +200,10 @@ export default function PropertyDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   return (
-    <div className="min-h-screen bg-[#FAF6EE] text-[#3A2E1E]">
-      <Suspense fallback={<PropertyFallback />}>
-        <PropertyDetails params={params} />
+    <div className="min-h-screen bg-[#07090D] text-slate-100">
+      <Navbar/>
+      <Suspense fallback={<PropertyFallback/>}>
+        <PropertyDetails params={params}/>
       </Suspense>
     </div>
   );

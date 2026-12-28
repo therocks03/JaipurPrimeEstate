@@ -1,0 +1,108 @@
+import { Suspense } from 'react';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ArrowLeft, MessageCircle } from 'lucide-react';
+import { createClient } from '@/lib/supabase/server';
+import Navbar from '@/components/Navbar';
+
+async function BlogArticle({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const supabase = await createClient();
+
+  const { data: blog } = await supabase
+    .from('blogs')
+    .select('*')
+    .eq('slug', slug)
+    .single();
+
+  if (!blog) notFound();
+
+  return (
+    <article className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-6">
+      <Link className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-[#E5C76B] transition" href="/#insights">
+        <ArrowLeft className="w-3.5 h-3.5"/>
+        Back to Insights
+      </Link>
+
+      <div className="space-y-3">
+        <span className="inline-block text-[11px] uppercase tracking-[0.2em] font-semibold text-[#D4AF37]">
+          {blog.category || 'Market Update'}
+        </span>
+        <h1 className="text-3xl sm:text-4xl font-semibold text-white tracking-tight leading-tight">
+          {blog.title}
+        </h1>
+        <p className="text-xs text-slate-400">
+          {blog.author || 'Mr. Kedar Kholiya'}
+          {blog.date_label ? ` · ${blog.date_label}` : ''}
+          {blog.read_time ? ` · ${blog.read_time}` : ''}
+        </p>
+      </div>
+
+      {blog.img && (
+        <img
+          src={blog.img}
+          alt={blog.title}
+          className="w-full h-64 sm:h-96 object-cover rounded-2xl border border-white/10"
+        />
+      )}
+
+      {blog.excerpt && (
+        <p className="text-base text-slate-200 border-l-2 border-[#D4AF37] pl-4 leading-relaxed">
+          {blog.excerpt}
+        </p>
+      )}
+
+      <div className="text-sm sm:text-base text-slate-300 leading-8 whitespace-pre-line pt-2">
+        {blog.content}
+      </div>
+
+      {Array.isArray(blog.tags) && blog.tags.length > 0 && (
+        <div className="flex flex-wrap gap-2 pt-4">
+          {blog.tags.map((tag: string, i: number) => (
+            <span
+              key={i}
+              className="text-xs px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-slate-300"
+            >
+              #{tag}
+            </span>
+          ))}
+        </div>
+      )}
+
+      <div className="rounded-2xl border border-[#D4AF37]/30 bg-white/[0.03] p-6 mt-8 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p className="text-sm font-semibold text-white">Looking for verified plots in Jaipur?</p>
+          <p className="text-xs text-slate-400 mt-0.5">Speak directly with Mr. Kedar Kholiya for JDA &amp; RERA options.</p>
+        </div>
+        <a
+          href="https://wa.me/917054133390?text=Hi%20Jaipur%20PrimeEstate%2C%20I%20read%20your%20guide%20and%20want%20to%20discuss%20plots."
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#D4AF37] text-[#07090D] text-xs font-semibold hover:bg-[#E5C76B] transition"
+        >
+          <MessageCircle className="w-4 h-4"/>
+          WhatsApp +91 7054133390
+        </a>
+      </div>
+    </article>
+  );
+}
+
+export default function BlogPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <div className="min-h-screen bg-[#07090D] text-slate-100">
+      <Navbar/>
+      <Suspense fallback={<div className="max-w-4xl mx-auto px-4 py-20 text-sm text-slate-400">Loading article...</div>}>
+        <BlogArticle params={params}/>
+      </Suspense>
+    </div>
+  );
+}
