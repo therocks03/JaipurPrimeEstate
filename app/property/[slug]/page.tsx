@@ -1,10 +1,9 @@
-﻿import Link from 'next/link';
+﻿import { Suspense } from 'react';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 
-export const revalidate = 60;
-
-export default async function PropertyDetailPage({
+async function PropertyDetails({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -25,7 +24,7 @@ export default async function PropertyDetailPage({
   );
 
   return (
-    <div className="min-h-screen bg-[#FAF6EE] text-[#3A2E1E]">
+    <>
       <header className="bg-[#1A1208] text-white py-4 px-4">
         <div className="max-w-5xl mx-auto flex items-center justify-between">
           <Link href="/" className="text-xl font-serif text-[#C9A84C]">
@@ -124,6 +123,37 @@ export default async function PropertyDetailPage({
           </div>
         </div>
       </main>
+    </>
+  );
+}
+
+function PropertyFallback() {
+  return (
+    <>
+      <header className="bg-[#1A1208] text-white py-4 px-4">
+        <div className="max-w-5xl mx-auto flex items-center justify-between">
+          <Link href="/" className="text-xl font-serif text-[#C9A84C]">
+            ← Jaipur PrimeEstate
+          </Link>
+        </div>
+      </header>
+      <main className="max-w-5xl mx-auto px-4 py-16 text-center text-sm text-[#7A6A50]">
+        Loading property details...
+      </main>
+    </>
+  );
+}
+
+export default function PropertyDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <div className="min-h-screen bg-[#FAF6EE] text-[#3A2E1E]">
+      <Suspense fallback={<PropertyFallback />}>
+        <PropertyDetails params={params} />
+      </Suspense>
     </div>
   );
 }

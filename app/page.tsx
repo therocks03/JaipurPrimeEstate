@@ -1,9 +1,8 @@
-﻿import Link from 'next/link';
+﻿import { Suspense } from 'react';
+import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 
-export const revalidate = 60;
-
-export default async function HomePage() {
+async function LivePropertiesAndNews() {
   const supabase = await createClient();
 
   const [{ data: properties }, { data: blogs }] = await Promise.all([
@@ -21,62 +20,7 @@ export default async function HomePage() {
   ]);
 
   return (
-    <div className="min-h-screen bg-[#FAF6EE] text-[#3A2E1E]">
-      {/* Header */}
-      <header className="bg-[#1A1208] text-white sticky top-0 z-50 border-b border-[#C9A84C]/30">
-        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
-          <Link href="/" className="text-2xl font-serif text-[#C9A84C] tracking-wide">
-            Jaipur PrimeEstate
-          </Link>
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
-            <a href="#properties" className="hover:text-[#C9A84C] transition">Properties</a>
-            <a href="#news" className="hover:text-[#C9A84C] transition">News &amp; Guides</a>
-            <Link href="/admin" className="text-xs px-3 py-1.5 border border-[#C9A84C]/50 rounded text-[#C9A84C] hover:bg-[#C9A84C] hover:text-[#1A1208] transition">
-              Admin
-            </Link>
-            <a
-              href="https://wa.me/917054133390?text=Hi%20Jaipur%20PrimeEstate%2C%20I%20am%20interested%20in%20JDA%20approved%20plots."
-              target="_blank"
-              rel="noreferrer"
-              className="bg-[#25D366] text-white px-4 py-2 rounded font-semibold hover:brightness-95 transition"
-            >
-              WhatsApp Us
-            </a>
-          </nav>
-        </div>
-      </header>
-
-      {/* Hero */}
-      <section className="bg-[#1A1208] text-white py-20 px-4 border-b-4 border-[#C9A84C]">
-        <div className="max-w-4xl mx-auto text-center">
-          <span className="inline-block text-xs uppercase tracking-[0.2em] text-[#C9A84C] mb-3 font-semibold">
-            JDA &amp; RERA Approved Properties in Jaipur
-          </span>
-          <h1 className="text-4xl md:text-5xl font-serif font-semibold mb-5 leading-tight">
-            Verified Residential &amp; Township Plots Across Jaipur
-          </h1>
-          <p className="text-[#D8CCB8] max-w-2xl mx-auto mb-8 text-base">
-            Transparent documentation, prime highway corridors, and direct site visits with Mr. Kedar Kholiya.
-          </p>
-          <div className="flex flex-wrap justify-center gap-4">
-            <a
-              href="#properties"
-              className="bg-[#C9A84C] text-[#1A1208] px-6 py-3 rounded font-semibold hover:bg-[#A07830] hover:text-white transition"
-            >
-              Explore Live Listings
-            </a>
-            <a
-              href="https://wa.me/917054133390"
-              target="_blank"
-              rel="noreferrer"
-              className="border border-white/30 px-6 py-3 rounded font-semibold hover:bg-white/10 transition"
-            >
-              Book a Site Visit
-            </a>
-          </div>
-        </div>
-      </section>
-
+    <>
       {/* Properties Grid */}
       <section id="properties" className="max-w-6xl mx-auto px-4 py-16">
         <div className="flex items-end justify-between mb-8">
@@ -147,6 +91,79 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+    </>
+  );
+}
+
+function ListingsFallback() {
+  return (
+    <section id="properties" className="max-w-6xl mx-auto px-4 py-16 text-center text-sm text-[#7A6A50]">
+      Loading live listings...
+    </section>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <div className="min-h-screen bg-[#FAF6EE] text-[#3A2E1E]">
+      {/* Header */}
+      <header className="bg-[#1A1208] text-white sticky top-0 z-50 border-b border-[#C9A84C]/30">
+        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+          <Link href="/" className="text-2xl font-serif text-[#C9A84C] tracking-wide">
+            Jaipur PrimeEstate
+          </Link>
+          <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
+            <a href="#properties" className="hover:text-[#C9A84C] transition">Properties</a>
+            <a href="#news" className="hover:text-[#C9A84C] transition">News &amp; Guides</a>
+            <Link href="/admin" className="text-xs px-3 py-1.5 border border-[#C9A84C]/50 rounded text-[#C9A84C] hover:bg-[#C9A84C] hover:text-[#1A1208] transition">
+              Admin
+            </Link>
+            <a
+              href="https://wa.me/917054133390?text=Hi%20Jaipur%20PrimeEstate%2C%20I%20am%20interested%20in%20JDA%20approved%20plots."
+              target="_blank"
+              rel="noreferrer"
+              className="bg-[#25D366] text-white px-4 py-2 rounded font-semibold hover:brightness-95 transition"
+            >
+              WhatsApp Us
+            </a>
+          </nav>
+        </div>
+      </header>
+
+      {/* Hero */}
+      <section className="bg-[#1A1208] text-white py-20 px-4 border-b-4 border-[#C9A84C]">
+        <div className="max-w-4xl mx-auto text-center">
+          <span className="inline-block text-xs uppercase tracking-[0.2em] text-[#C9A84C] mb-3 font-semibold">
+            JDA &amp; RERA Approved Properties in Jaipur
+          </span>
+          <h1 className="text-4xl md:text-5xl font-serif font-semibold mb-5 leading-tight">
+            Verified Residential &amp; Township Plots Across Jaipur
+          </h1>
+          <p className="text-[#D8CCB8] max-w-2xl mx-auto mb-8 text-base">
+            Transparent documentation, prime highway corridors, and direct site visits with Mr. Kedar Kholiya.
+          </p>
+          <div className="flex flex-wrap justify-center gap-4">
+            <a
+              href="#properties"
+              className="bg-[#C9A84C] text-[#1A1208] px-6 py-3 rounded font-semibold hover:bg-[#A07830] hover:text-white transition"
+            >
+              Explore Live Listings
+            </a>
+            <a
+              href="https://wa.me/917054133390"
+              target="_blank"
+              rel="noreferrer"
+              className="border border-white/30 px-6 py-3 rounded font-semibold hover:bg-white/10 transition"
+            >
+              Book a Site Visit
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <Suspense fallback={<ListingsFallback />}>
+        <LivePropertiesAndNews />
+      </Suspense>
 
       {/* Footer */}
       <footer className="bg-[#1A1208] text-[#D8CCB8] py-10 px-4 text-center text-sm">
