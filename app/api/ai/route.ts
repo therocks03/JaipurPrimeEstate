@@ -61,7 +61,7 @@ function cleanStr(val: unknown): string | null {
 
 async function callGeminiJson(prompt: string, apiKey: string) {
   const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
-  const endpoint = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){encodeURIComponent(model)}:generateContent`;
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
   const response = await fetch(endpoint, {
     method: 'POST',

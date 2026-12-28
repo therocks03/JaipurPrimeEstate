@@ -122,7 +122,7 @@ export default function AiAdvisorWidget({
       'Please share verified layout details and available site visit slots.',
     ].filter(Boolean);
 
-    return `[https://wa.me/$](https://wa.me/$){WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
   };
 
   const sendMessage = async (text: string) => {
