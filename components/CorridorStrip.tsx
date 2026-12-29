@@ -6,9 +6,9 @@ export default function CorridorStrip() {
   return (
     <section
       id="corridors"
-      className="max-w-7xl mx-auto px-4 sm:px-6 py-16 border-t border-stone-200"
+      className="max-w-7xl mx-auto px-4 sm:px-6 py-16 border-t border-stone-200 space-y-8"
     >
-      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1.5">
           <p className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.2em] text-[#9A7418] font-semibold">
             <MapPin className="w-3.5 h-3.5" />
@@ -67,6 +67,21 @@ export default function CorridorStrip() {
             <ArrowRight className="w-3.5 h-3.5 text-[#9A7418] shrink-0 group-hover:translate-x-0.5 transition" />
           </Link>
         ))}
+      </div>
+
+      <div className="pt-4 border-t border-stone-200/80 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+        <span>Jaipur PrimeEstate · Managed by Mr. Kedar Kholiya (+91 7054133390)</span>
+        <div className="flex flex-wrap items-center gap-4">
+          <Link href="/about" className="hover:text-[#8C6812] transition">
+            About &amp; Verification
+          </Link>
+          <Link href="/privacy-policy" className="hover:text-[#8C6812] transition">
+            Privacy Policy
+          </Link>
+          <Link href="/terms" className="hover:text-[#8C6812] transition">
+            Terms &amp; Disclaimers
+          </Link>
+        </div>
       </div>
     </section>
   );

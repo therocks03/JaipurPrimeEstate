@@ -1,3 +1,4 @@
+import TrackEvent from '@/components/TrackEvent';
 import type { Metadata } from 'next';
 import Navbar from '@/components/Navbar';
 import PlotCalculatorClient from '@/components/PlotCalculatorClient';
@@ -57,7 +58,8 @@ export default function CalculatorPage() {
           </p>
         </header>
 
-        <PlotCalculatorClient />
+        <TrackEvent eventType="calculator_view" path="/calculator" />
+      <PlotCalculatorClient />
       </main>
     </div>
   );

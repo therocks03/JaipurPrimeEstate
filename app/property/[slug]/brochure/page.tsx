@@ -1,3 +1,4 @@
+import TrackEvent from '@/components/TrackEvent';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -87,6 +88,7 @@ async function BrochureSheet({
     <>
       <style>{'@page { size: A4 portrait; margin: 10mm; } @media print { body { background: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }'}</style>
 
+      <TrackEvent eventType="brochure_view" path={`/property/${property.slug}/brochure`} propertySlug={property.slug} />
       <BrochureActions
         slug={property.slug}
         name={property.name}

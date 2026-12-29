@@ -1,3 +1,4 @@
+import TrackEvent from '@/components/TrackEvent';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Navbar from '@/components/Navbar';
@@ -36,7 +37,8 @@ export default function ComparePage() {
             <div className="h-64 rounded-2xl border border-stone-200 bg-white animate-pulse" />
           }
         >
-          <CompareClient />
+          <TrackEvent eventType="compare_view" path="/compare" />
+      <CompareClient />
         </Suspense>
       </main>
     </div>

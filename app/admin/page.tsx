@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { User } from '@supabase/supabase-js';
 import {
+  BarChart3,
   Building2,
   Calendar,
   Check,
@@ -28,6 +29,7 @@ import {
   X,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import AdminAnalyticsTab from '@/components/AdminAnalyticsTab';
 
 const ADMIN_EMAIL = 'admin@jaipurprimeestate.com';
 const SITE_URL = 'ht' + 'tps://www.jaipurprimeestate.com';
@@ -120,7 +122,7 @@ interface RenderResult {
   usedReferenceImage: boolean;
 }
 
-type Tab = 'properties' | 'blogs' | 'leads';
+type Tab = 'properties' | 'blogs' | 'leads' | 'analytics';
 
 function slugify(value: string) {
   return value
@@ -1050,6 +1052,16 @@ export default function AdminPage() {
           >
             <Users className="w-4 h-4" /> Leads CRM ({leads.length})
           </button>
+          <button
+            onClick={() => setTab('analytics')}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition ${
+              tab === 'analytics'
+                ? 'bg-[#D4AF37] text-[#07090D]'
+                : 'bg-white border border-stone-200 text-slate-700 hover:text-slate-900'
+            }`}
+          >
+            <BarChart3 className="w-4 h-4" /> Analytics
+          </button>
         </div>
 
         {/* PROPERTIES TAB */}
@@ -1869,6 +1881,8 @@ export default function AdminPage() {
             )}
           </div>
         )}
+        {/* ANALYTICS TAB */}
+        {tab === 'analytics' && <AdminAnalyticsTab />}
       </main>
     </div>
   );

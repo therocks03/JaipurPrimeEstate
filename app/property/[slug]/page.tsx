@@ -1,3 +1,4 @@
+import TrackEvent from '@/components/TrackEvent';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -128,6 +129,7 @@ async function PropertyDetails({
         dangerouslySetInnerHTML={{ __html: toSafeJsonLd(listingJsonLd) }}
       />
 
+      <TrackEvent eventType="property_view" path={`/property/${property.slug}`} propertySlug={property.slug} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/#properties"

@@ -1,3 +1,4 @@
+import TrackEvent from '@/components/TrackEvent';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -133,8 +134,9 @@ async function CorridorContent({
         dangerouslySetInnerHTML={{ __html: toSafeJsonLd(jsonLd) }}
       />
 
+      <TrackEvent eventType="corridor_view" path={`/plots/${corridor.slug}`} corridorSlug={corridor.slug} />
       <Link
-        href="/plots"
+      href="/plots"
         className="inline-flex items-center gap-1.5 text-xs text-slate-600 hover:text-[#8C6812] transition"
       >
         <ArrowLeft className="w-3.5 h-3.5" />
