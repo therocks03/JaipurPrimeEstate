@@ -14,7 +14,7 @@ import { createClient } from '@/lib/supabase/server';
 import Navbar from '@/components/Navbar';
 import SmartPropertySearch from '@/components/SmartPropertySearch';
 import FinancialAndStampCalculator from '@/components/FinancialAndStampCalculator';
-import AiAdvisorWidget from '@/components/AiAdvisorWidget';
+import AiAdvisorLazy from '@/components/AiAdvisorLazy';
 import LeadCaptureForm from '@/components/LeadCaptureForm';
 
 const CORRIDORS = [
@@ -88,7 +88,7 @@ async function LiveDataSections() {
 
       <FinancialAndStampCalculator/>
 
-      <AiAdvisorWidget properties={safeProperties.map((p) => ({
+      <AiAdvisorLazy properties={safeProperties.map((p) => ({
           id: p.id,
           slug: p.slug,
           name: p.name,
