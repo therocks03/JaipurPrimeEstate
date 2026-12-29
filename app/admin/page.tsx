@@ -225,7 +225,7 @@ export default function AdminPage() {
   const [blogs, setBlogs] = useState<BlogRow[]>([]);
   const [leads, setLeads] = useState<LeadRow[]>([]);
   const [leadDrafts, setLeadDrafts] = useState<Record<number, LeadDraft>>({});
-  const [leadFilter, setLeadFilter] = useState<'All' | LeadStatus>('All');
+  const [leadFilter, setLeadFilter] = useState<'All' | 'Due' | LeadStatus>('All');
   const [leadQuery, setLeadQuery] = useState('');
   const [savingLeadId, setSavingLeadId] = useState<number | null>(null);
   const [syncingSheets, setSyncingSheets] = useState(false);
@@ -841,7 +841,18 @@ export default function AdminPage() {
 
   const filteredLeads = leads.filter((l) => {
     const currentStatus = l.status || 'New';
-    if (leadFilter !== 'All' && currentStatus !== leadFilter) return false;
+    if (leadFilter === 'Due') {
+      const due = Boolean(
+        l.follow_up_date &&
+          todayStr !== '' &&
+          l.follow_up_date <= todayStr &&
+          currentStatus !== 'Closed' &&
+          currentStatus !== 'Not Interested'
+      );
+      if (!due) return false;
+    } else if (leadFilter !== 'All' && currentStatus !== leadFilter) {
+      return false;
+    }
     const q = leadQuery.trim().toLowerCase();
     if (!q) return true;
     return [l.name, l.phone, l.interest, l.message, l.source, l.admin_notes]
@@ -1004,7 +1015,7 @@ export default function AdminPage() {
             <span className="text-[11px] uppercase tracking-wider text-slate-600">New Leads</span>
             <p className="text-2xl font-semibold text-sky-700 mt-1">{newLeadsCount}</p>
           </div>
-          <div className="rounded-2xl border border-stone-200 bg-[#F7F4EE] p-4">
+          <button type="button" onClick={() => { setTab('leads'); setLeadFilter('Due'); }} className="rounded-2xl border border-stone-200 bg-[#F7F4EE] p-4 text-left w-full cursor-pointer hover:border-[#D4AF37]/70 transition">
             <span className="text-[11px] uppercase tracking-wider text-slate-600">Follow-Ups Due</span>
             <p
               className={`text-2xl font-semibold mt-1 ${
@@ -1013,7 +1024,7 @@ export default function AdminPage() {
             >
               {dueFollowUpsCount}
             </p>
-          </div>
+          </button>
         </div>
 
         {statusMsg && (
@@ -1719,10 +1730,12 @@ export default function AdminPage() {
               </div>
 
               <div className="flex flex-wrap gap-2">
-                {(['All', ...LEAD_STATUSES] as const).map((statusOption) => {
+                {(['All', 'Due', ...LEAD_STATUSES] as const).map((statusOption) => {
                   const count =
                     statusOption === 'All'
                       ? leads.length
+                      : statusOption === 'Due'
+                      ? dueFollowUpsCount
                       : leads.filter((l) => (l.status || 'New') === statusOption).length;
                   return (
                     <button
