@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, MapPin, Scale } from 'lucide-react';
+import { ArrowRight, BookOpen, Calculator, MapPin, Scale } from 'lucide-react';
 import { CORRIDORS } from '@/lib/corridors';
 
 export default function CorridorStrip() {
@@ -20,6 +20,20 @@ export default function CorridorStrip() {
         </div>
 
         <div className="flex flex-wrap items-center gap-4">
+          <Link
+            href="/calculator"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-[#8C6812] transition"
+          >
+            <Calculator className="w-3.5 h-3.5 text-[#9A7418]" />
+            Cost Calculator
+          </Link>
+          <Link
+            href="/blog"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-[#8C6812] transition"
+          >
+            <BookOpen className="w-3.5 h-3.5 text-[#9A7418]" />
+            Buyer Guides
+          </Link>
           <Link
             href="/compare"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-[#8C6812] transition"

@@ -9,6 +9,7 @@ import {
   Check,
   Copy,
   Download,
+  FileSpreadsheet,
   Edit3,
   ExternalLink,
   FileText,
@@ -223,6 +224,7 @@ export default function AdminPage() {
   const [leadFilter, setLeadFilter] = useState<'All' | LeadStatus>('All');
   const [leadQuery, setLeadQuery] = useState('');
   const [savingLeadId, setSavingLeadId] = useState<number | null>(null);
+  const [syncingSheets, setSyncingSheets] = useState(false);
 
   const [editingPropertyId, setEditingPropertyId] = useState<number | null>(null);
   const [propForm, setPropForm] = useState(emptyProperty);
@@ -730,6 +732,25 @@ export default function AdminPage() {
     else {
       showMessage('Lead deleted.');
       await loadData();
+    }
+  };
+
+  const handleSyncLeadsToSheets = async () => {
+    setSyncingSheets(true);
+    try {
+      const res = await fetch('/api/sheets-sync', { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showMessage(`Sheets Sync: ${data.error || 'Could not sync leads.'}`);
+        return;
+      }
+      showMessage(
+        `Synced to Google Sheet: ${Number(data.added ?? 0)} added, ${Number(data.skipped ?? 0)} already present.`
+      );
+    } catch {
+      showMessage('Network error contacting /api/sheets-sync.');
+    } finally {
+      setSyncingSheets(false);
     }
   };
 
@@ -1653,6 +1674,15 @@ export default function AdminPage() {
                     className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-[#FAF8F4] border border-stone-200 text-xs text-slate-900 placeholder:text-slate-600 focus:outline-none focus:border-[#D4AF37]/70"
                   />
                 </div>
+                <button
+                  type="button"
+                  disabled={syncingSheets || leads.length === 0}
+                  onClick={handleSyncLeadsToSheets}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-semibold hover:bg-emerald-100 transition disabled:opacity-50"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5" />
+                  {syncingSheets ? 'Syncing...' : 'Sync Google Sheet'}
+                </button>
                 <button
                   type="button"
                   disabled={filteredLeads.length === 0}
