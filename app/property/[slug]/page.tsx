@@ -18,6 +18,7 @@ import LeadCaptureForm from '@/components/LeadCaptureForm';
 import PlotVisionPanel from '@/components/PlotVisionPanel';
 import CompareButton from '@/components/CompareButton';
 import CompareTray from '@/components/CompareTray';
+import RelatedPlots from '@/components/RelatedPlots';
 
 const FALLBACK_PLOT_IMG =
   'ht' + 'tps://images.unsplash.com/photo-1582407947304-fd86f028f716?w=1400&q=80';
@@ -330,6 +331,7 @@ async function PropertyDetails({
           </div>
         </aside>
       </div>
+      <RelatedPlots currentSlug={property.slug} location={property.location} name={property.name} />
     </main>
   );
 }

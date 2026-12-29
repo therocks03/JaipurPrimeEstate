@@ -964,6 +964,12 @@ export default function AdminPage() {
             >
               <MapPin className="w-3.5 h-3.5" /> Corridors
             </Link>
+            <Link
+              href="/admin/scripts"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs font-semibold text-slate-700 hover:border-[#D4AF37]/70 hover:text-[#8C6812] transition"
+            >
+              Scripts
+            </Link>
             <a
               href="/sitemap.xml"
               target="_blank"

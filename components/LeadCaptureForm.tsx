@@ -1,5 +1,6 @@
 'use client';
 
+import { formatLeadSource } from '@/lib/utm';
 import { useMemo, useState } from 'react';
 import { Check, MessageCircle, Send } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
@@ -35,7 +36,7 @@ export default function LeadCaptureForm({
         email: email.trim() || null,
         interest: interest.trim() || null,
         message: message.trim() || null,
-        source,
+        source: formatLeadSource(source),
       },
     ]);
 
