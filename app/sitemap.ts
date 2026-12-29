@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
-import { SITE_URL, createPublicSupabase } from '@/lib/seo';
+import { SITE_URL } from '@/lib/seo';
 import { CORRIDORS } from '@/lib/corridors';
+import { getSitemapSlugs } from '@/lib/cached-data';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticHubEntries: MetadataRoute.Sitemap = [
@@ -19,25 +20,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   ];
 
-  const supabase = createPublicSupabase();
-  if (!supabase) {
-    return [{ url: SITE_URL, changeFrequency: 'daily', priority: 1 }, ...staticHubEntries];
-  }
+  const { properties, blogs } = await getSitemapSlugs();
 
-  const [{ data: properties }, { data: blogs }] = await Promise.all([
-    supabase
-      .from('properties')
-      .select('slug, created_at')
-      .neq('status', 'Sold')
-      .order('created_at', { ascending: false }),
-    supabase
-      .from('blogs')
-      .select('slug, created_at')
-      .eq('status', 'published')
-      .order('created_at', { ascending: false }),
-  ]);
-
-  const propertyEntries: MetadataRoute.Sitemap = (properties || [])
+  const propertyEntries: MetadataRoute.Sitemap = properties
     .filter((p) => typeof p.slug === 'string' && p.slug.length > 0)
     .map((p) => ({
       url: `${SITE_URL}/property/${p.slug}`,
@@ -46,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     }));
 
-  const blogEntries: MetadataRoute.Sitemap = (blogs || [])
+  const blogEntries: MetadataRoute.Sitemap = blogs
     .filter((b) => typeof b.slug === 'string' && b.slug.length > 0)
     .map((b) => ({
       url: `${SITE_URL}/blog/${b.slug}`,

@@ -6,6 +6,8 @@ import type { User } from '@supabase/supabase-js';
 import {
   BarChart3,
   Megaphone,
+  ScrollText,
+  RefreshCw,
   Building2,
   Calendar,
   Check,
@@ -229,6 +231,7 @@ export default function AdminPage() {
   const [leadQuery, setLeadQuery] = useState('');
   const [savingLeadId, setSavingLeadId] = useState<number | null>(null);
   const [syncingSheets, setSyncingSheets] = useState(false);
+  const [refreshingCache, setRefreshingCache] = useState(false);
 
   const [editingPropertyId, setEditingPropertyId] = useState<number | null>(null);
   const [propForm, setPropForm] = useState(emptyProperty);
@@ -739,6 +742,27 @@ export default function AdminPage() {
     }
   };
 
+  const handleRefreshCache = async () => {
+    setRefreshingCache(true);
+    try {
+      const res = await fetch('/api/revalidate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tags: ['properties', 'blogs'] }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showMessage(`Cache Refresh: ${data.error || 'Could not refresh live cache.'}`);
+        return;
+      }
+      showMessage('Live cache refresh triggered for plots & buyer guides.');
+    } catch {
+      showMessage('Network error contacting /api/revalidate.');
+    } finally {
+      setRefreshingCache(false);
+    }
+  };
+
   const handleSyncLeadsToSheets = async () => {
     setSyncingSheets(true);
     try {
@@ -964,12 +988,15 @@ export default function AdminPage() {
             >
               <MapPin className="w-3.5 h-3.5" /> Corridors
             </Link>
-            <Link
-              href="/admin/scripts"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs font-semibold text-slate-700 hover:border-[#D4AF37]/70 hover:text-[#8C6812] transition"
+            <button
+              type="button"
+              disabled={refreshingCache}
+              onClick={handleRefreshCache}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs font-semibold text-slate-700 hover:border-[#D4AF37]/70 hover:text-[#8C6812] transition disabled:opacity-60"
             >
-              Scripts
-            </Link>
+              <RefreshCw className={`w-3.5 h-3.5 ${refreshingCache ? 'animate-spin' : ''}`} />
+              {refreshingCache ? 'Refreshing...' : 'Refresh Cache'}
+            </button>
             <a
               href="/sitemap.xml"
               target="_blank"
@@ -1091,6 +1118,12 @@ export default function AdminPage() {
           >
             <Megaphone className="w-4 h-4" /> Campaigns
           </button>
+          <Link
+            href="/admin/scripts"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition bg-white border border-stone-200 text-slate-700 hover:border-[#D4AF37]/70 hover:text-[#8C6812]"
+          >
+            <ScrollText className="w-4 h-4" /> Scripts
+          </Link>
         </div>
 
         {/* PROPERTIES TAB */}

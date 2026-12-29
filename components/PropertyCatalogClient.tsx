@@ -19,6 +19,7 @@ import {
   parsePlotPrice,
 } from '@/lib/property-utils';
 import CompareButton from '@/components/CompareButton';
+import SmartImage from '@/components/SmartImage';
 
 const FALLBACK_PLOT_IMG =
   'ht' + 'tps://images.unsplash.com/photo-1582407947304-fd86f028f716?w=1200&q=80';
@@ -41,7 +42,6 @@ export default function PropertyCatalogClient({
     return raw === 'price_asc' || raw === 'price_desc' ? raw : 'newest';
   });
 
-  // Sync filter state into URL cleanly while preserving any incoming utm_* params
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
@@ -66,14 +66,13 @@ export default function PropertyCatalogClient({
   }, [query, corridor, tag, sort]);
 
   const tags = useMemo(() => {
-    const unique = Array.from(
+    return Array.from(
       new Set(
         properties
           .map((p) => (p.tag || '').trim())
           .filter(Boolean)
       )
     );
-    return unique;
   }, [properties]);
 
   const corridorCounts = useMemo(() => {
@@ -135,7 +134,6 @@ export default function PropertyCatalogClient({
 
   return (
     <div className="space-y-8">
-      {/* Search, Sort & Filter Toolbar */}
       <section className="rounded-2xl border border-stone-200 bg-white p-4 sm:p-5 space-y-4 shadow-sm">
         <div className="grid md:grid-cols-12 gap-3">
           <div className="relative md:col-span-8">
@@ -163,7 +161,6 @@ export default function PropertyCatalogClient({
           </div>
         </div>
 
-        {/* Corridor Pills */}
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -196,7 +193,6 @@ export default function PropertyCatalogClient({
           })}
         </div>
 
-        {/* Approval Tag Pills & Count */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-stone-200/80">
           <div className="flex flex-wrap items-center gap-2">
             {tags.length > 0 && (
@@ -252,21 +248,21 @@ export default function PropertyCatalogClient({
         </div>
       </section>
 
-      {/* Cards Grid (CompareButton kept sibling to Links—no nested interactive elements) */}
       {filtered.length > 0 ? (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filtered.map((p) => (
+          {filtered.map((p, idx) => (
             <article
               key={p.id}
               className="group rounded-2xl overflow-hidden border border-stone-200 bg-white hover:border-[#D4AF37]/70 transition flex flex-col shadow-sm"
             >
-              <Link href={`/property/${p.slug}`} className="relative block">
-                <img
+              <Link href={`/property/${p.slug}`} className="relative block h-48 w-full overflow-hidden">
+                <SmartImage
                   src={p.image_url || FALLBACK_PLOT_IMG}
                   alt={p.name}
-                  className="w-full h-48 object-cover group-hover:scale-105 transition duration-500"
+                  eager={idx === 0}
+                  className="group-hover:scale-105 transition duration-500"
                 />
-                <span className="absolute top-3 right-3 rounded-full bg-emerald-50/95 border border-emerald-300 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-800">
+                <span className="absolute top-3 right-3 z-10 rounded-full bg-emerald-50/95 border border-emerald-300 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-800">
                   {p.status || 'Available'}
                 </span>
               </Link>
@@ -346,7 +342,6 @@ export default function PropertyCatalogClient({
         </div>
       )}
 
-      {/* Corridor & WhatsApp CTA */}
       <div className="rounded-2xl border border-[#D4AF37]/40 bg-white p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-sm font-semibold text-slate-900">

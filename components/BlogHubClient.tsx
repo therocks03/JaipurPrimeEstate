@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, BookOpen, Search } from 'lucide-react';
+import SmartImage from '@/components/SmartImage';
 
 export interface BlogListItem {
   id: number;
@@ -65,7 +66,6 @@ export default function BlogHubClient({ blogs }: { blogs: BlogListItem[] }) {
 
   return (
     <div className="space-y-8">
-      {/* Search & Category Pills */}
       <div className="rounded-2xl border border-stone-200 bg-white p-4 space-y-3">
         <div className="relative">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -102,17 +102,20 @@ export default function BlogHubClient({ blogs }: { blogs: BlogListItem[] }) {
         </div>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filtered.map((b) => (
+          {filtered.map((b, idx) => (
             <Link
               key={b.id}
               href={`/blog/${b.slug}`}
               className="group rounded-2xl overflow-hidden border border-stone-200 bg-white hover:border-[#D4AF37]/70 transition flex flex-col shadow-sm"
             >
-              <img
-                src={b.img || FALLBACK_BLOG_IMG}
-                alt={b.title}
-                className="w-full h-44 object-cover group-hover:scale-105 transition duration-500"
-              />
+              <div className="relative h-44 w-full overflow-hidden">
+                <SmartImage
+                  src={b.img || FALLBACK_BLOG_IMG}
+                  alt={b.title}
+                  eager={idx === 0}
+                  className="group-hover:scale-105 transition duration-500"
+                />
+              </div>
               <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                 <div className="space-y-2">
                   <span className="inline-block text-[10px] uppercase tracking-[0.18em] font-semibold text-[#9A7418]">

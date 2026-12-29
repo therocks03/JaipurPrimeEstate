@@ -3,8 +3,8 @@ import type { Metadata } from 'next';
 import Navbar from '@/components/Navbar';
 import CompareTray from '@/components/CompareTray';
 import PropertyCatalogClient from '@/components/PropertyCatalogClient';
-import { SITE_URL, createPublicSupabase, toSafeJsonLd } from '@/lib/seo';
-import type { PropertyCardItem } from '@/lib/property-utils';
+import { SITE_URL, toSafeJsonLd } from '@/lib/seo';
+import { getActiveProperties } from '@/lib/cached-data';
 
 export const metadata: Metadata = {
   title: 'All Active Plots in Jaipur — Filter by Corridor & Approval | Jaipur PrimeEstate',
@@ -22,18 +22,7 @@ export const metadata: Metadata = {
 };
 
 async function PropertyCatalog() {
-  const supabase = createPublicSupabase();
-  const { data } = supabase
-    ? await supabase
-        .from('properties')
-        .select(
-          'id, slug, name, price, plot_size, location, tag, road_width, rera_number, status, image_url'
-        )
-        .neq('status', 'Sold')
-        .order('created_at', { ascending: false })
-    : { data: [] };
-
-  const properties = (data || []) as PropertyCardItem[];
+  const properties = await getActiveProperties();
   return <PropertyCatalogClient properties={properties} />;
 }
 

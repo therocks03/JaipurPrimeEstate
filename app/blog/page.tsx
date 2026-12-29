@@ -3,8 +3,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, MessageCircle } from 'lucide-react';
 import Navbar from '@/components/Navbar';
-import BlogHubClient, { type BlogListItem } from '@/components/BlogHubClient';
-import { SITE_URL, createPublicSupabase, toSafeJsonLd } from '@/lib/seo';
+import BlogHubClient from '@/components/BlogHubClient';
+import { SITE_URL, toSafeJsonLd } from '@/lib/seo';
+import { getPublishedBlogs } from '@/lib/cached-data';
 
 const WA_ORIGIN = 'ht' + 'tps://wa.me';
 
@@ -24,16 +25,7 @@ export const metadata: Metadata = {
 };
 
 async function BlogCatalog() {
-  const supabase = createPublicSupabase();
-  const { data } = supabase
-    ? await supabase
-        .from('blogs')
-        .select('id, slug, title, category, author, read_time, date_label, img, excerpt')
-        .eq('status', 'published')
-        .order('created_at', { ascending: false })
-    : { data: [] };
-
-  const blogs = (data || []) as BlogListItem[];
+  const blogs = await getPublishedBlogs();
   const waHref =
     `${WA_ORIGIN}/917054133390?text=` +
     encodeURIComponent(
