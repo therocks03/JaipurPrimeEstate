@@ -5,6 +5,7 @@ import { CORRIDORS } from '@/lib/corridors';
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticHubEntries: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/property`, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${SITE_URL}/visit`, changeFrequency: 'weekly', priority: 0.85 },
     { url: `${SITE_URL}/plots`, changeFrequency: 'weekly', priority: 0.85 },
     { url: `${SITE_URL}/blog`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${SITE_URL}/calculator`, changeFrequency: 'monthly', priority: 0.75 },

@@ -16,6 +16,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { formatLeadSource } from '@/lib/utm';
 
 export interface AdvisorPropertyRef {
   id: number;
@@ -234,7 +235,7 @@ export default function AiAdvisorWidget({
         email: null,
         interest,
         message: messageSummary || 'AI Advisor Enquiry',
-        source: 'ai_advisor',
+        source: formatLeadSource('ai_advisor'),
       },
     ]);
 

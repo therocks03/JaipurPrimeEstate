@@ -1,7 +1,9 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
 import { SITE_URL, toSafeJsonLd } from '@/lib/seo';
+import UtmTracker from '@/components/UtmTracker';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -81,6 +83,9 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: toSafeJsonLd(jsonLd) }}
         />
+        <Suspense fallback={null}>
+          <UtmTracker />
+        </Suspense>
         {children}
       </body>
     </html>
