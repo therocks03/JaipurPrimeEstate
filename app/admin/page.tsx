@@ -1,5 +1,6 @@
 'use client';
 
+import AdminFlyerImporter, { type AppliedFlyerData } from '@/components/AdminFlyerImporter';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { User } from '@supabase/supabase-js';
@@ -532,6 +533,42 @@ export default function AdminPage() {
     e.target.value = '';
   };
 
+  const uploadFlyerImage = async (file: File): Promise<string> => {
+    const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
+    const filePath = `properties/${Date.now()}-${cleanName}`;
+    const { error } = await supabase.storage.from('media').upload(filePath, file);
+    if (error) {
+      throw new Error(error.message);
+    }
+    const { data } = supabase.storage.from('media').getPublicUrl(filePath);
+    return data.publicUrl;
+  };
+
+  const handleApplyFlyer = (data: AppliedFlyerData) => {
+    setPropForm((prev) => ({
+      ...prev,
+      slug: data.slug || prev.slug || slugify(data.name || prev.name),
+      name: data.name || prev.name,
+      type: data.type || prev.type,
+      price: data.price || prev.price,
+      plot_size: data.plot_size || prev.plot_size,
+      location: data.location || prev.location,
+      tag: data.tag || prev.tag,
+      rera_number: data.rera_number || prev.rera_number,
+      road_width: data.road_width || prev.road_width,
+      possession: data.possession || prev.possession,
+      map_url: data.map_url || prev.map_url,
+      description: data.description || prev.description,
+      image_url: data.image_url || prev.image_url,
+      amenities: data.amenities.length > 0 ? data.amenities.join(', ') : prev.amenities,
+      images: data.extra_images.length > 0 ? Array.from(new Set([...(Array.isArray(prev.images) ? prev.images : []), ...data.extra_images])) : prev.images,
+    }));
+    showMessage(
+      data.missing_fields.length > 0
+        ? `Flyer loaded! Please fill remaining fields (${data.missing_fields.slice(0, 4).join(', ')}${data.missing_fields.length > 4 ? '...' : ''}) and click Publish Property.`
+        : 'All flyer details loaded! Double-check prices/RERA and click Publish Property.'
+    );
+  };
   const handleSaveProperty = async (e: React.FormEvent) => {
     e.preventDefault();
     const finalSlug = slugify(propForm.slug || propForm.name) || `property-${Date.now()}`;
@@ -567,6 +604,7 @@ export default function AdminPage() {
     }
 
     showMessage(editingPropertyId ? 'Property updated.' : 'Property published.');
+    void fetch('/api/revalidate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tags: ['properties'] }) }).catch(() => {});
     setEditingPropertyId(null);
     setPropForm(emptyProperty);
     setRenderResult(null);
@@ -1133,6 +1171,10 @@ export default function AdminPage() {
               onSubmit={handleSaveProperty}
               className="rounded-2xl border border-stone-200 bg-white p-6 space-y-5"
             >
+              <div className="col-span-full">
+                <AdminFlyerImporter uploadFile={uploadFlyerImage} onApply={handleApplyFlyer} />
+              </div>
+
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-lg font-semibold text-slate-900 inline-flex items-center gap-2">
                   <Plus className="w-4 h-4 text-[#9A7418]" />

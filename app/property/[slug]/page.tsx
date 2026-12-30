@@ -1,3 +1,4 @@
+import SmartImage from '@/components/SmartImage';
 import TrackEvent from '@/components/TrackEvent';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
@@ -11,8 +12,8 @@ import {
   Phone,
   ShieldCheck,
 } from 'lucide-react';
-import { createClient } from '@/lib/supabase/server';
-import { SITE_URL, createPublicSupabase, toSafeJsonLd } from '@/lib/seo';
+import { SITE_URL, toSafeJsonLd } from '@/lib/seo';
+import { getPropertyBySlug } from '@/lib/cached-data';
 import Navbar from '@/components/Navbar';
 import LeadCaptureForm from '@/components/LeadCaptureForm';
 import PlotVisionPanel from '@/components/PlotVisionPanel';
@@ -30,16 +31,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const supabase = createPublicSupabase();
-  if (!supabase) {
-    return { title: 'Property Details | Jaipur PrimeEstate' };
-  }
-
-  const { data: property } = await supabase
-    .from('properties')
-    .select('name, location, price, plot_size, tag, description, image_url')
-    .eq('slug', slug)
-    .maybeSingle();
+  const property = await getPropertyBySlug(slug);
 
   if (!property) {
     return { title: 'Property Not Found | Jaipur PrimeEstate' };
@@ -80,13 +72,7 @@ async function PropertyDetails({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const supabase = await createClient();
-
-  const { data: property } = await supabase
-    .from('properties')
-    .select('*')
-    .eq('slug', slug)
-    .single();
+  const property = await getPropertyBySlug(slug);
 
   if (!property) notFound();
 
@@ -153,11 +139,12 @@ async function PropertyDetails({
       </div>
 
       {/* Hero Visual (dark scrim preserved for legible overlay headline) */}
-      <div className="relative rounded-3xl overflow-hidden border border-stone-200 bg-white">
-        <img
+      <div className="relative h-72 sm:h-[420px] rounded-3xl overflow-hidden border border-stone-200 bg-white">
+        <SmartImage
           src={property.image_url || FALLBACK_PLOT_IMG}
           alt={property.name}
-          className="w-full h-72 sm:h-[420px] object-cover"
+          eager
+          sizes="(max-width: 1280px) 100vw, 1280px"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#07090D] via-[#07090D]/25 to-transparent" />
         <div className="absolute bottom-0 inset-x-0 p-6 sm:p-8">
@@ -253,11 +240,14 @@ async function PropertyDetails({
                     rel="noreferrer"
                     className="group overflow-hidden rounded-2xl border border-stone-200 bg-white"
                   >
-                    <img
-                      src={imgUrl}
-                      alt={`${property.name} concept view ${idx + 1}`}
-                      className="w-full h-52 object-cover group-hover:scale-105 transition duration-500"
-                    />
+                    <div className="relative h-52 w-full overflow-hidden">
+                      <SmartImage
+                        src={imgUrl}
+                        alt={`${property.name} concept view ${idx + 1}`}
+                        sizes="(max-width: 640px) 100vw, 50vw"
+                        className="group-hover:scale-105 transition duration-500"
+                      />
+                    </div>
                   </a>
                 ))}
               </div>

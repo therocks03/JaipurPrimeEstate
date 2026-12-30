@@ -1,10 +1,11 @@
+import SmartImage from '@/components/SmartImage';
 import TrackEvent from '@/components/TrackEvent';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { CheckCircle2, MapPin, Phone, ShieldCheck } from 'lucide-react';
-import { createClient } from '@/lib/supabase/server';
-import { SITE_URL, createPublicSupabase } from '@/lib/seo';
+import { SITE_URL } from '@/lib/seo';
+import { getPropertyBySlug } from '@/lib/cached-data';
 import BrochureActions from '@/components/BrochureActions';
 
 const FALLBACK_PLOT_IMG =
@@ -24,19 +25,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const supabase = createPublicSupabase();
-  if (!supabase) {
-    return {
-      title: 'Property Brochure | Jaipur PrimeEstate',
-      robots: { index: false, follow: true },
-    };
-  }
-
-  const { data: property } = await supabase
-    .from('properties')
-    .select('name, location')
-    .eq('slug', slug)
-    .maybeSingle();
+  const property = await getPropertyBySlug(slug);
 
   return {
     title: property
@@ -53,13 +42,7 @@ async function BrochureSheet({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const supabase = await createClient();
-
-  const { data: property } = await supabase
-    .from('properties')
-    .select('*')
-    .eq('slug', slug)
-    .single();
+  const property = await getPropertyBySlug(slug);
 
   if (!property) notFound();
 
@@ -150,11 +133,14 @@ async function BrochureSheet({
               </p>
             </div>
 
-            <img
-              src={property.image_url || FALLBACK_PLOT_IMG}
-              alt={property.name}
-              className="w-full h-64 sm:h-80 object-cover rounded-xl border border-stone-200"
-            />
+            <div className="relative w-full h-64 sm:h-80 rounded-xl overflow-hidden border border-stone-200">
+              <SmartImage
+                src={property.image_url || FALLBACK_PLOT_IMG}
+                alt={property.name}
+                eager
+                sizes="(max-width: 794px) 100vw, 794px"
+              />
+            </div>
           </section>
 
           {/* Structured Spec Grid */}
@@ -217,12 +203,14 @@ async function BrochureSheet({
               </div>
               <div className="grid grid-cols-2 gap-3">
                 {extraImages.map((imgUrl: string, idx: number) => (
-                  <img
-                    key={idx}
-                    src={imgUrl}
-                    alt={`${property.name} view ${idx + 1}`}
-                    className="w-full h-44 object-cover rounded-xl border border-stone-200"
-                  />
+                  <div key={idx} className="relative w-full h-44 rounded-xl overflow-hidden border border-stone-200">
+                    <SmartImage
+                      src={imgUrl}
+                      alt={`${property.name} view ${idx + 1}`}
+                      eager
+                      sizes="(max-width: 794px) 50vw, 380px"
+                    />
+                  </div>
                 ))}
               </div>
             </section>

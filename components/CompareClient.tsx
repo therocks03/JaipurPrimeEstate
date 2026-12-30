@@ -1,5 +1,6 @@
 'use client';
 
+import SmartImage from '@/components/SmartImage';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -255,17 +256,17 @@ export default function CompareClient() {
                   {selectedProperties.map((p) => (
                     <th key={p.slug} className="p-4 align-top min-w-[210px] border-l border-stone-200">
                       <div className="space-y-2.5">
-                        <div className="relative">
-                          <img
+                        <div className="relative w-full h-32 rounded-xl overflow-hidden border border-stone-200">
+                          <SmartImage
                             src={p.image_url || FALLBACK_PLOT_IMG}
                             alt={p.name}
-                            className="w-full h-32 object-cover rounded-xl border border-stone-200"
+                            sizes="220px"
                           />
                           <button
                             type="button"
                             onClick={() => handleRemove(p.slug)}
                             aria-label={`Remove ${p.name}`}
-                            className="absolute top-2 right-2 p-1 rounded-lg bg-black/70 text-white hover:bg-rose-600 transition"
+                            className="absolute top-2 right-2 z-10 p-1 rounded-lg bg-black/70 text-white hover:bg-rose-600 transition"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
@@ -437,11 +438,13 @@ export default function CompareClient() {
                 className="rounded-2xl border border-stone-200 bg-white p-4 flex flex-col justify-between gap-3 hover:border-[#D4AF37]/60 transition"
               >
                 <div className="flex gap-3">
-                  <img
-                    src={p.image_url || FALLBACK_PLOT_IMG}
-                    alt={p.name}
-                    className="w-20 h-16 object-cover rounded-xl border border-stone-200 shrink-0"
-                  />
+                  <div className="relative w-20 h-16 rounded-xl overflow-hidden border border-stone-200 shrink-0">
+                    <SmartImage
+                      src={p.image_url || FALLBACK_PLOT_IMG}
+                      alt={p.name}
+                      sizes="80px"
+                    />
+                  </div>
                   <div className="min-w-0">
                     <h3 className="text-sm font-semibold text-slate-900 truncate">{p.name}</h3>
                     <p className="text-xs text-slate-600 truncate">{p.location || 'Jaipur'}</p>

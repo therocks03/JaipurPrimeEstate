@@ -1,5 +1,8 @@
 import Image from 'next/image';
 
+const FALLBACK_IMG =
+  'https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=1200&q=80';
+
 const SUPABASE_HOST = (() => {
   try {
     const raw = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -9,8 +12,21 @@ const SUPABASE_HOST = (() => {
   }
 })();
 
+function normalizeImageSrc(src: string): string {
+  const trimmed = (src || '').trim();
+  if (!trimmed) return FALLBACK_IMG;
+  if (trimmed.startsWith('//')) return `https:${trimmed}`;
+  if (trimmed.startsWith('/')) return trimmed;
+  try {
+    const u = new URL(trimmed);
+    if (u.protocol === 'https:' || u.protocol === 'http:') return trimmed;
+    return FALLBACK_IMG;
+  } catch {
+    return FALLBACK_IMG;
+  }
+}
+
 function isAllowedOptimizedHost(src: string): boolean {
-  if (!src) return false;
   if (src.startsWith('/')) return true;
   try {
     const u = new URL(src);
@@ -42,11 +58,12 @@ export default function SmartImage({
   className?: string;
   eager?: boolean;
 }) {
-  const optimized = isAllowedOptimizedHost(src);
+  const safeSrc = normalizeImageSrc(src);
+  const optimized = isAllowedOptimizedHost(safeSrc);
 
   return (
     <Image
-      src={src}
+      src={safeSrc}
       alt={alt}
       fill
       sizes={sizes}

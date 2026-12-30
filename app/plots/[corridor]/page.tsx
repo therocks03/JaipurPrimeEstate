@@ -1,3 +1,4 @@
+import SmartImage from '@/components/SmartImage';
 import TrackEvent from '@/components/TrackEvent';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
@@ -14,7 +15,8 @@ import {
 import Navbar from '@/components/Navbar';
 import LeadCaptureForm from '@/components/LeadCaptureForm';
 import { CORRIDORS, getCorridorBySlug, matchesCorridor } from '@/lib/corridors';
-import { SITE_URL, createPublicSupabase, toSafeJsonLd } from '@/lib/seo';
+import { SITE_URL, toSafeJsonLd } from '@/lib/seo';
+import { getActiveCorridorProperties } from '@/lib/cached-data';
 
 const FALLBACK_PLOT_IMG =
   'ht' + 'tps://images.unsplash.com/photo-1582407947304-fd86f028f716?w=1200&q=80';
@@ -71,16 +73,7 @@ async function CorridorContent({
   const corridor = getCorridorBySlug(slug);
   if (!corridor) notFound();
 
-  const supabase = createPublicSupabase();
-  const { data } = supabase
-    ? await supabase
-        .from('properties')
-        .select('id, slug, name, price, plot_size, location, tag, road_width, image_url, description')
-        .neq('status', 'Sold')
-        .order('created_at', { ascending: false })
-    : { data: [] };
-
-  const allActive = (data || []) as PropertyCardRow[];
+  const allActive = await getActiveCorridorProperties();
   const matched = allActive.filter((p) => matchesCorridor(p, corridor));
   const otherCorridors = CORRIDORS.filter((c) => c.slug !== corridor.slug);
 
@@ -185,11 +178,13 @@ async function CorridorContent({
                     href={`/property/${p.slug}`}
                     className="group rounded-2xl overflow-hidden border border-stone-200 bg-white hover:border-[#D4AF37]/60 transition flex flex-col"
                   >
-                    <img
-                      src={p.image_url || FALLBACK_PLOT_IMG}
-                      alt={p.name}
-                      className="w-full h-44 object-cover group-hover:scale-105 transition duration-500"
-                    />
+                    <div className="relative h-44 w-full overflow-hidden">
+                      <SmartImage
+                        src={p.image_url || FALLBACK_PLOT_IMG}
+                        alt={p.name}
+                        className="group-hover:scale-105 transition duration-500"
+                      />
+                    </div>
                     <div className="p-4 flex-1 flex flex-col justify-between gap-3">
                       <div className="space-y-1.5">
                         {p.tag && (

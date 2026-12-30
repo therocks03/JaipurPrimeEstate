@@ -1,10 +1,11 @@
+import SmartImage from '@/components/SmartImage';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, MessageCircle } from 'lucide-react';
-import { createClient } from '@/lib/supabase/server';
-import { SITE_URL, createPublicSupabase, toSafeJsonLd } from '@/lib/seo';
+import { SITE_URL, toSafeJsonLd } from '@/lib/seo';
+import { getBlogBySlug } from '@/lib/cached-data';
 import Navbar from '@/components/Navbar';
 
 export async function generateMetadata({
@@ -13,16 +14,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const supabase = createPublicSupabase();
-  if (!supabase) {
-    return { title: 'Market Guide | Jaipur PrimeEstate' };
-  }
-
-  const { data: blog } = await supabase
-    .from('blogs')
-    .select('title, excerpt, img')
-    .eq('slug', slug)
-    .maybeSingle();
+  const blog = await getBlogBySlug(slug);
 
   if (!blog) {
     return { title: 'Article Not Found | Jaipur PrimeEstate' };
@@ -53,13 +45,7 @@ async function BlogArticle({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const supabase = await createClient();
-
-  const { data: blog } = await supabase
-    .from('blogs')
-    .select('*')
-    .eq('slug', slug)
-    .single();
+  const blog = await getBlogBySlug(slug);
 
   if (!blog) notFound();
 
@@ -112,11 +98,14 @@ async function BlogArticle({
       </div>
 
       {blog.img && (
-        <img
-          src={blog.img}
-          alt={blog.title}
-          className="w-full h-64 sm:h-96 object-cover rounded-2xl border border-stone-200"
-        />
+        <div className="relative w-full h-64 sm:h-96 rounded-2xl overflow-hidden border border-stone-200">
+          <SmartImage
+            src={blog.img}
+            alt={blog.title}
+            eager
+            sizes="(max-width: 896px) 100vw, 896px"
+          />
+        </div>
       )}
 
       {blog.excerpt && (

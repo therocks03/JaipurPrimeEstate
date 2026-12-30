@@ -1,3 +1,4 @@
+import SmartImage from '@/components/SmartImage';
 import CorridorStrip from '@/components/CorridorStrip';
 import { Suspense } from 'react';
 import Link from 'next/link';
@@ -122,11 +123,11 @@ async function LiveDataSections() {
             {safeBlogs.map((b) => (
               <Link className="group rounded-2xl border border-stone-200 bg-white overflow-hidden hover:border-[#D4AF37]/40 transition flex flex-col" href={`/blog/${b.slug}`} key={b.id}>
                 {b.img && (
-                  <div className="h-44 overflow-hidden bg-[#131922]">
-                    <img
+                  <div className="relative h-44 overflow-hidden bg-[#131922]">
+                    <SmartImage
                       src={b.img}
                       alt={b.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                      className="group-hover:scale-105 transition duration-500"
                     />
                   </div>
                 )}

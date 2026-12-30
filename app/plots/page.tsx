@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { ArrowRight, Compass, MapPin, MessageCircle } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import { CORRIDORS, matchesCorridor } from '@/lib/corridors';
-import { SITE_URL, createPublicSupabase, toSafeJsonLd } from '@/lib/seo';
+import { SITE_URL, toSafeJsonLd } from '@/lib/seo';
+import { getActiveCorridorProperties } from '@/lib/cached-data';
 
 export const metadata: Metadata = {
   title: 'Browse Jaipur Plots by Corridor | Jaipur PrimeEstate',
@@ -14,15 +15,7 @@ export const metadata: Metadata = {
 };
 
 async function CorridorGrid() {
-  const supabase = createPublicSupabase();
-  const { data } = supabase
-    ? await supabase
-        .from('properties')
-        .select('name, location, description')
-        .neq('status', 'Sold')
-    : { data: [] };
-
-  const activeProperties = data || [];
+  const activeProperties = await getActiveCorridorProperties();
   const WA_LINK = 'ht' + 'tps://wa.me/917054133390?text=' + encodeURIComponent(
     'Hi Jaipur PrimeEstate, please suggest verified plots in my preferred Jaipur corridor.'
   );

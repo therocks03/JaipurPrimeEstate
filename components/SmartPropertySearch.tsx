@@ -1,5 +1,6 @@
 'use client';
 
+import SmartImage from '@/components/SmartImage';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, MapPin, Search, ShieldCheck, Sparkles, X } from 'lucide-react';
@@ -272,13 +273,10 @@ export default function SmartPropertySearch({
           {displayedProperties.map((p) => (
             <Link className="group rounded-2xl border border-stone-200 bg-white/90 overflow-hidden hover:border-[#D4AF37]/50 transition duration-300 flex flex-col" href={`/property/${p.slug}`} key={p.id}>
               <div className="relative h-56 bg-[#131922] overflow-hidden">
-                <img
-                  src={
-                    p.image_url ||
-                    'https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=900&q=80'
-                  }
+                <SmartImage
+                  src={p.image_url || 'https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=900&q=80'}
                   alt={p.name}
-                  className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                  className="group-hover:scale-105 transition duration-500"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0D1117] via-transparent to-black/30" />
                 {p.tag && (
